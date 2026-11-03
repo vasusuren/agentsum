@@ -1,0 +1,311 @@
+{
+  "hash_scheme": "amf-1",
+  "domain_tags": {
+    "leaf": "amf-1/leaf\u0000",
+    "group": "amf-1/group\u0000",
+    "root": "amf-1/root\u0000"
+  },
+  "jcs": [
+    {
+      "description": "RFC 8785 §3.2.2 example",
+      "input": "{\"numbers\":[333333333.33333329,1E30,4.50,2e-3,0.000000000000000000000000001],\"string\":\"\\u20ac$\\u000F\\u000aA'\\u0042\\u0022\\u005c\\\\\\\"\\/\",\"literals\":[null,true,false]}",
+      "canonical": "{\"literals\":[null,true,false],\"numbers\":[333333333.3333333,1e+30,4.5,0.002,1e-27],\"string\":\"€$\\u000f\\nA'B\\\"\\\\\\\\\\\"/\"}"
+    },
+    {
+      "description": "key ordering by UTF-16 code units",
+      "input": "{\"\\u20ac\":\"Euro\",\"\\r\":\"CR\",\"\\ud83d\\ude00\":\"Smiley\",\"1\":\"One\",\"\\u0080\":\"Ctrl\",\"\\u00f6\":\"o-umlaut\",\"a\":\"a\"}",
+      "canonical": "{\"\\r\":\"CR\",\"1\":\"One\",\"a\":\"a\",\"\":\"Ctrl\",\"ö\":\"o-umlaut\",\"€\":\"Euro\",\"😀\":\"Smiley\"}"
+    },
+    {
+      "description": "numbers: zero, negative zero, extremes",
+      "input": "[0,-0,5e-324,-5e-324,1.7976931348623157e308,9007199254740992,-9007199254740992]",
+      "canonical": "[0,0,5e-324,-5e-324,1.7976931348623157e+308,9007199254740992,-9007199254740992]"
+    },
+    {
+      "description": "numbers: exponent switch points",
+      "input": "[1e21,999999999999999900000,1e-6,1e-7,0.1,100,1.5,295147905179352830000]",
+      "canonical": "[1e+21,999999999999999900000,0.000001,1e-7,0.1,100,1.5,295147905179352830000]"
+    },
+    {
+      "description": "nested and empty containers",
+      "input": "{\"b\":[],\"a\":{},\"c\":[{\"z\":1,\"y\":[2,{}]}]}",
+      "canonical": "{\"a\":{},\"b\":[],\"c\":[{\"y\":[2,{}],\"z\":1}]}"
+    }
+  ],
+  "text": [
+    {
+      "description": "plain",
+      "input": "Hello, world.",
+      "normalized": "Hello, world.",
+      "content_hash": "sha256:f8c3bf62a9aa3e6fc1619c250e48abe7519373d3edf41be62eb5dc45199af2ef"
+    },
+    {
+      "description": "CRLF and CR normalized to LF",
+      "input": "line one\r\nline two\rline three\n",
+      "normalized": "line one\nline two\nline three\n",
+      "content_hash": "sha256:bce2aeea9e6fc31f09b164dbaf832b013ee75fbd323262cbee9d42b8b51077b1"
+    },
+    {
+      "description": "NFC: decomposed e + combining acute",
+      "input": "café",
+      "normalized": "café",
+      "content_hash": "sha256:850f7dc43910ff890f8879c0ed26fe697c93a067ad93a7d50f466a7028a9bf4e"
+    },
+    {
+      "description": "BOM stripped",
+      "input": "﻿You are a helpful assistant.",
+      "normalized": "You are a helpful assistant.",
+      "content_hash": "sha256:75357d685f238b6afd7738be9786fdafde641eb6ca9a3be7471939715a68a4de"
+    },
+    {
+      "description": "whitespace is preserved",
+      "input": "  indented\n\n\ttabbed  \n",
+      "normalized": "  indented\n\n\ttabbed  \n",
+      "content_hash": "sha256:4ea831d27b968d452690d3ea95848aeb3682eba8476025963a06add875893e61"
+    },
+    {
+      "description": "template placeholders hashed verbatim",
+      "input": "Hello {{name}}, your order {{order_id}} shipped.",
+      "normalized": "Hello {{name}}, your order {{order_id}} shipped.",
+      "content_hash": "sha256:0a271d56aec8c91f8011b3fd05ae7408adb08bb1939a0e6b71064f7bd42503be"
+    }
+  ],
+  "leaf": [
+    {
+      "description": "prompt with inline text (folded to content_hash)",
+      "component": {
+        "type": "prompt",
+        "id": "system",
+        "spec": {
+          "kind": "system",
+          "template": {
+            "inline_text": "You are a helpful assistant.\r\n",
+            "uri": "file://ignored"
+          },
+          "variables": [
+            "b",
+            "a",
+            "a"
+          ]
+        }
+      },
+      "canonical_body": "{\"id\":\"system\",\"spec\":{\"kind\":\"system\",\"template\":{\"content_hash\":\"sha256:9db26da266bd05448800db1d986281ad1a92645dba943c208cd421b97e87fb06\"},\"variables\":[\"a\",\"b\"]},\"type\":\"prompt\"}",
+      "leaf_hash": "sha256:b03e2e0b7fee1faa68daa5cd0895d01a40a12dc193660685a2066b36c4a9592f"
+    },
+    {
+      "description": "same prompt published hash-only: identical leaf",
+      "component": {
+        "type": "prompt",
+        "id": "system",
+        "spec": {
+          "kind": "system",
+          "template": {
+            "content_hash": "sha256:9db26da266bd05448800db1d986281ad1a92645dba943c208cd421b97e87fb06"
+          },
+          "variables": [
+            "a",
+            "b"
+          ]
+        }
+      },
+      "canonical_body": "{\"id\":\"system\",\"spec\":{\"kind\":\"system\",\"template\":{\"content_hash\":\"sha256:9db26da266bd05448800db1d986281ad1a92645dba943c208cd421b97e87fb06\"},\"variables\":[\"a\",\"b\"]},\"type\":\"prompt\"}",
+      "leaf_hash": "sha256:b03e2e0b7fee1faa68daa5cd0895d01a40a12dc193660685a2066b36c4a9592f"
+    },
+    {
+      "description": "hosted model, declared reference, null and annotations ignored",
+      "component": {
+        "type": "model",
+        "id": "primary",
+        "spec": {
+          "provider": "p",
+          "model_id": "m",
+          "role": "primary",
+          "snapshot": null,
+          "parameters": {
+            "temperature": 0.7,
+            "stop_sequences": [
+              "\n\n",
+              "END"
+            ]
+          }
+        },
+        "annotations": {
+          "note": "not hashed"
+        }
+      },
+      "canonical_body": "{\"id\":\"primary\",\"spec\":{\"model_id\":\"m\",\"parameters\":{\"stop_sequences\":[\"\\n\\n\",\"END\"],\"temperature\":0.7},\"provider\":\"p\",\"role\":\"primary\"},\"type\":\"model\"}",
+      "leaf_hash": "sha256:6c585c5b94b0cdaa13373aeb195c07cde329b05986e719c8af9064ef6bf72ffc"
+    },
+    {
+      "description": "tool with privileges and an extension",
+      "component": {
+        "type": "tool",
+        "id": "refund",
+        "spec": {
+          "name": "refund",
+          "source": "http_api",
+          "interface": {
+            "input_schema": {
+              "inline_json": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          },
+          "privileges": {
+            "side_effect": "financial",
+            "data_access": {
+              "level": "confidential",
+              "categories": [
+                "personal",
+                "financial"
+              ]
+            },
+            "approval": {
+              "mode": "human_in_the_loop",
+              "threshold": {
+                "amount": 100,
+                "currency": "EUR"
+              }
+            },
+            "limits": {
+              "spend": [
+                {
+                  "amount": 500,
+                  "currency": "EUR",
+                  "per": "transaction"
+                }
+              ]
+            }
+          }
+        },
+        "extensions": {
+          "example.org/risk": {
+            "owner_ack": true
+          }
+        }
+      },
+      "canonical_body": "{\"extensions\":{\"example.org/risk\":{\"owner_ack\":true}},\"id\":\"refund\",\"spec\":{\"interface\":{\"input_schema\":{\"content_hash\":\"sha256:11c7cccdfb932bd814ea51aaf1fe11c39b2e0eb2b11921b7e1bb5bfa055eaad0\"}},\"name\":\"refund\",\"privileges\":{\"approval\":{\"mode\":\"human_in_the_loop\",\"threshold\":{\"amount\":100,\"currency\":\"EUR\"}},\"data_access\":{\"categories\":[\"financial\",\"personal\"],\"level\":\"confidential\"},\"limits\":{\"spend\":[{\"amount\":500,\"currency\":\"EUR\",\"per\":\"transaction\"}]},\"side_effect\":\"financial\"},\"source\":\"http_api\"},\"type\":\"tool\"}",
+      "leaf_hash": "sha256:40a8faeaea6f37296a82f3aa3e56e3af4916a2d09c6708175457b9edcb72627b"
+    }
+  ],
+  "manifest": [
+    {
+      "description": "empty component list",
+      "manifest": {
+        "spec_version": "0.1",
+        "components": []
+      },
+      "group_hashes": {},
+      "root_hash": "sha256:91932581991c3a8645bfe4ba8fd14ff3f28d20daa6acac0026d6beff9935ae9e"
+    },
+    {
+      "description": "two groups; metadata does not affect the root",
+      "manifest": {
+        "spec_version": "0.1",
+        "metadata": {
+          "name": "demo"
+        },
+        "components": [
+          {
+            "type": "prompt",
+            "id": "system",
+            "spec": {
+              "kind": "system",
+              "template": {
+                "inline_text": "You are a helpful assistant.\r\n",
+                "uri": "file://ignored"
+              },
+              "variables": [
+                "b",
+                "a",
+                "a"
+              ]
+            }
+          },
+          {
+            "type": "model",
+            "id": "primary",
+            "spec": {
+              "provider": "p",
+              "model_id": "m",
+              "role": "primary",
+              "snapshot": null,
+              "parameters": {
+                "temperature": 0.7,
+                "stop_sequences": [
+                  "\n\n",
+                  "END"
+                ]
+              }
+            },
+            "annotations": {
+              "note": "not hashed"
+            }
+          },
+          {
+            "type": "tool",
+            "id": "refund",
+            "spec": {
+              "name": "refund",
+              "source": "http_api",
+              "interface": {
+                "input_schema": {
+                  "inline_json": {
+                    "type": "object",
+                    "properties": {
+                      "amount": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              },
+              "privileges": {
+                "side_effect": "financial",
+                "data_access": {
+                  "level": "confidential",
+                  "categories": [
+                    "personal",
+                    "financial"
+                  ]
+                },
+                "approval": {
+                  "mode": "human_in_the_loop",
+                  "threshold": {
+                    "amount": 100,
+                    "currency": "EUR"
+                  }
+                },
+                "limits": {
+                  "spend": [
+                    {
+                      "amount": 500,
+                      "currency": "EUR",
+                      "per": "transaction"
+                    }
+                  ]
+                }
+              }
+            },
+            "extensions": {
+              "example.org/risk": {
+                "owner_ack": true
+              }
+            }
+          }
+        ]
+      },
+      "group_hashes": {
+        "model": "sha256:ed1dd9c226a5b05df42dbd875f27390f6986ca0579405ba8d48d25dd5e764955",
+        "prompt": "sha256:64071125bb193975bacf2b0ca7c302a16c70a2a1aba5001ccc8ffdf479a7cc00",
+        "tool": "sha256:4709cc1bbc649c673ff479d032b367c1b22dcbd7cd99eb4d096cf66545b1a586"
+      },
+      "root_hash": "sha256:a10dde010cda45b9b636dcae463bbeef40fb92bd408cd3efbc504eccddf8fcf0"
+    }
+  ]
+}

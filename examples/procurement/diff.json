@@ -1,0 +1,85 @@
+{
+  "diff_format": "amf-diff/0.1",
+  "root_a": "sha256:05bed5db1a01756b11b99c075dd82cac6dde0f5dd6f74b145592f2d83824eb8d",
+  "root_b": "sha256:1bc39ccc97323bddcbfe9693891e48cd14b5918950ffde16ba284c6fc3916592",
+  "identical_root": false,
+  "changes": [
+    {
+      "path": "metadata",
+      "component_type": "metadata",
+      "component_id": "metadata",
+      "change": "modified",
+      "opaque": false,
+      "fields": [
+        {
+          "field": "metadata.updated_at",
+          "op": "added",
+          "after": "2026-10-25T10:00:00Z"
+        },
+        {
+          "field": "metadata.version_label",
+          "op": "changed",
+          "before": "v1",
+          "after": "v2"
+        }
+      ],
+      "facets": [
+        {
+          "facet": "metadata.changed",
+          "fields": [
+            "metadata.updated_at",
+            "metadata.version_label"
+          ],
+          "detail": "metadata.updated_at added (2026-10-25T10:00:00Z); metadata.version_label: v1 -> v2"
+        }
+      ]
+    },
+    {
+      "path": "sub_agent:planner/model:planner-llm",
+      "component_type": "model",
+      "component_id": "planner-llm",
+      "change": "modified",
+      "opaque": false,
+      "before_hash": "sha256:0adc6b83c8ab7e55dc35fbd205ee31709136be7db29be9537031f0475b3cb51f",
+      "after_hash": "sha256:f42ea3be42eeeebf8a8aadfe0f09b253c310dcc19d3f9a6726e2d8e1e98a20ac",
+      "fields": [
+        {
+          "field": "spec.family",
+          "op": "changed",
+          "before": "reasoning",
+          "after": "deep-planner"
+        },
+        {
+          "field": "spec.model_id",
+          "op": "changed",
+          "before": "reasoning-large",
+          "after": "deep-planner-xl"
+        },
+        {
+          "field": "spec.provider",
+          "op": "changed",
+          "before": "example-model-provider",
+          "after": "other-model-provider"
+        },
+        {
+          "field": "spec.snapshot",
+          "op": "changed",
+          "before": "2026-07-01",
+          "after": "2026-09-20"
+        }
+      ],
+      "facets": [
+        {
+          "facet": "model.provider_changed",
+          "fields": [
+            "spec.family",
+            "spec.model_id",
+            "spec.provider",
+            "spec.snapshot"
+          ],
+          "detail": "family: reasoning -> deep-planner; model_id: reasoning-large -> deep-planner-xl; provider: example-model-provider -> other-model-provider; snapshot: 2026-07-01 -> 2026-09-20"
+        }
+      ]
+    }
+  ]
+}

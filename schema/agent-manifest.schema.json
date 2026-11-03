@@ -1,0 +1,521 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:agent-manifest:schema:manifest:0.1",
+  "title": "Agent Manifest v0.1",
+  "description": "Modular, hashable description of an AI agent. See SPEC.md. Only `components[*].type`, `id`, `spec` and `extensions` contribute to the root hash.",
+  "type": "object",
+  "required": ["spec_version", "components"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "spec_version": { "type": "string", "pattern": "^0\\.1(\\.[0-9]+)?$" },
+    "metadata": { "$ref": "#/$defs/metadata" },
+    "attestation": { "$ref": "#/$defs/attestation" },
+    "components": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/component" }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+      "description": "Stable component identifier, unique per component type. Lowercase ASCII so ordering is locale-independent."
+    },
+    "ref": {
+      "$ref": "#/$defs/id",
+      "description": "The id of another component in the same manifest."
+    },
+    "hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "artifact": {
+      "description": "A content-hashed or declared-reference artifact. Exactly one of inline_text, inline_json, content_hash or declared_ref identifies it; inline_* MAY be accompanied by a matching content_hash. `uri` is a non-hashed locator.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "inline_text": { "type": "string" },
+        "inline_json": {},
+        "content_hash": { "$ref": "#/$defs/hash" },
+        "declared_ref": { "type": "string", "minLength": 1 },
+        "media_type": { "type": "string" },
+        "uri": { "type": "string" }
+      },
+      "oneOf": [
+        { "required": ["inline_text"], "not": { "anyOf": [{ "required": ["inline_json"] }, { "required": ["declared_ref"] }] } },
+        { "required": ["inline_json"], "not": { "anyOf": [{ "required": ["inline_text"] }, { "required": ["declared_ref"] }] } },
+        { "required": ["content_hash"], "not": { "anyOf": [{ "required": ["inline_text"] }, { "required": ["inline_json"] }, { "required": ["declared_ref"] }] } },
+        { "required": ["declared_ref"], "not": { "anyOf": [{ "required": ["inline_text"] }, { "required": ["inline_json"] }, { "required": ["content_hash"] }] } }
+      ]
+    },
+    "amount": {
+      "type": "object",
+      "required": ["amount", "currency"],
+      "additionalProperties": false,
+      "properties": {
+        "amount": { "type": "number", "minimum": 0 },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$|^[A-Za-z0-9_-]+$" }
+      }
+    },
+    "periodic_amount": {
+      "type": "object",
+      "required": ["amount", "currency", "per"],
+      "additionalProperties": false,
+      "properties": {
+        "amount": { "type": "number", "minimum": 0 },
+        "currency": { "type": "string" },
+        "per": { "$ref": "#/$defs/period" }
+      }
+    },
+    "period": {
+      "type": "string",
+      "enum": ["call", "transaction", "session", "minute", "hour", "day", "week", "month", "year"]
+    },
+    "classification": {
+      "type": "object",
+      "required": ["level"],
+      "additionalProperties": false,
+      "properties": {
+        "level": { "$ref": "#/$defs/classification_level" },
+        "categories": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Data categories such as personal, special_category, financial, health, credentials, minors. Set semantics."
+        }
+      }
+    },
+    "classification_level": {
+      "type": "string",
+      "enum": ["public", "internal", "confidential", "restricted"],
+      "description": "Ordered: public < internal < confidential < restricted."
+    },
+    "side_effect": {
+      "type": "string",
+      "enum": ["none", "read", "read_sensitive", "write_internal", "write_external", "financial", "irreversible"],
+      "description": "Ordered side-effect class; later values are strictly more privileged."
+    },
+    "approval_mode": {
+      "type": "string",
+      "enum": ["none", "human_in_the_loop", "two_person"],
+      "description": "Ordered by strictness: none < human_in_the_loop < two_person."
+    },
+
+    "metadata": {
+      "type": "object",
+      "description": "Human-oriented information. NEVER contributes to any hash.",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "owner": { "type": "string" },
+        "created_by": { "type": "string" },
+        "created_at": { "type": "string" },
+        "updated_at": { "type": "string" },
+        "version_label": { "type": "string" },
+        "labels": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    },
+    "attestation": {
+      "type": "object",
+      "description": "Claimed attestation level of this manifest. Not hashed; consumers MUST verify the referenced evidence before relying on a level above self_declared.",
+      "required": ["level"],
+      "additionalProperties": false,
+      "properties": {
+        "level": { "type": "string", "enum": ["self_declared", "independently_signed", "attested_runtime"] },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["kind"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "type": "string", "description": "e.g. sigstore_bundle, in_toto_statement, tee_quote" },
+              "uri": { "type": "string" },
+              "digest": { "$ref": "#/$defs/hash" }
+            }
+          }
+        }
+      }
+    },
+
+    "component": {
+      "type": "object",
+      "required": ["type", "id"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "anyOf": [
+            { "enum": ["model", "prompt", "tool", "tool_provider", "data_source", "retrieval", "static_context", "memory", "guardrail", "orchestration", "autonomy_policy", "sub_agent", "runtime"] },
+            { "pattern": "^x-[a-z0-9][a-z0-9.-]*\\.[a-z0-9_]+$" }
+          ]
+        },
+        "id": { "$ref": "#/$defs/id" },
+        "spec": { "type": "object" },
+        "extensions": {
+          "type": "object",
+          "description": "Vendor/domain fields. Keys are reverse-DNS or URL namespaces. Hashed.",
+          "propertyNames": { "pattern": "^[a-z0-9][a-z0-9.-]*(/[A-Za-z0-9._/-]+)?$" }
+        },
+        "annotations": {
+          "type": "object",
+          "description": "Free-form human notes. NEVER hashed."
+        },
+        "leaf_hash": { "$ref": "#/$defs/hash" },
+        "manifest": {
+          "$ref": "#",
+          "description": "Embedded sub-agent manifest (sub_agent components only). Not part of the leaf; bound via spec.root_hash."
+        }
+      },
+      "anyOf": [{ "required": ["spec"] }, { "required": ["leaf_hash"] }],
+      "allOf": [
+        { "if": { "properties": { "type": { "const": "model" } }, "required": ["spec"] }, "then": { "properties": { "spec": { "$ref": "#/$defs/model_spec" } } } },
+        { "if": { "properties": { "type": { "const": "prompt" } }, "required": ["spec"] }, "then": { "properties": { "spec": { "$ref": "#/$defs/prompt_spec" } } } },
+        { "if": { "properties": { "type": { "const": "tool" } }, "required": ["spec"] }, "then": { "properties": { "spec": { "$ref": "#/$defs/tool_spec" } } } },
+        { "if": { "properties": { "type": { "const": "tool_provider" } }, "required": ["spec"] }, "then": { "properties": { "spec": { "$ref": "#/$defs/tool_provider_spec" } } } },
+        { "if": { "properties": { "type": { "const": "data_source" } }, "required": ["spec"] }, "then": { "properties": { "spec": { "$ref": "#/$defs/data_source_spec" } } } },
+        { "if": { "properties": { "type": { "const": "retrieval" } }, "required": ["spec"] }, "then": { "properties": { "spec": { "$ref": "#/$defs/retrieval_spec" } } } },
+        { "if": { "properties": { "type": { "const": "static_context" } }, "required": ["spec"] }, "then": { "properties": { "spec": { "$ref": "#/$defs/static_context_spec" } } } },
+        { "if": { "properties": { "type": { "const": "memory" } }, "required": ["spec"] }, "then": { "properties": { "spec": { "$ref": "#/$defs/memory_spec" } } } },
+        { "if": { "properties": { "type": { "const": "guardrail" } }, "required": ["spec"] }, "then": { "properties": { "spec": { "$ref": "#/$defs/guardrail_spec" } } } },
+        { "if": { "properties": { "type": { "const": "orchestration" } }, "required": ["spec"] }, "then": { "properties": { "spec": { "$ref": "#/$defs/orchestration_spec" } } } },
+        { "if": { "properties": { "type": { "const": "autonomy_policy" } }, "required": ["spec"] }, "then": { "properties": { "spec": { "$ref": "#/$defs/autonomy_policy_spec" } } } },
+        { "if": { "properties": { "type": { "const": "sub_agent" } }, "required": ["spec"] }, "then": { "properties": { "spec": { "$ref": "#/$defs/sub_agent_spec" } } } },
+        { "if": { "properties": { "type": { "const": "runtime" } }, "required": ["spec"] }, "then": { "properties": { "spec": { "$ref": "#/$defs/runtime_spec" } } } },
+        { "if": { "not": { "properties": { "type": { "const": "sub_agent" } } } }, "then": { "not": { "required": ["manifest"] } } }
+      ]
+    },
+
+    "model_spec": {
+      "type": "object",
+      "required": ["provider", "model_id", "role"],
+      "additionalProperties": false,
+      "properties": {
+        "provider": { "type": "string", "minLength": 1, "description": "Organization serving or publishing the model." },
+        "model_id": { "type": "string", "minLength": 1 },
+        "family": { "type": "string", "description": "Provider-declared model family. Equal family + different model_id/snapshot is a version bump." },
+        "snapshot": { "type": "string", "description": "Dated snapshot or version identifier, if the provider exposes one." },
+        "role": { "type": "string", "description": "e.g. primary, planner, executor, judge, embedder, reranker, classifier." },
+        "endpoint": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "region": { "type": "string" },
+            "deployment": { "type": "string" },
+            "url": { "type": "string" }
+          }
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "temperature": { "type": "number" },
+            "top_p": { "type": "number" },
+            "top_k": { "type": "integer" },
+            "max_output_tokens": { "type": "integer" },
+            "reasoning_effort": { "type": ["string", "number"] },
+            "stop_sequences": { "type": "array", "items": { "type": "string" } },
+            "tool_choice": { "type": "string" },
+            "seed": { "type": "integer" },
+            "response_format": { "type": "string" }
+          }
+        },
+        "weights": { "$ref": "#/$defs/artifact", "description": "Content hash of weights for self-hosted models. Absent for hosted models (declared reference)." },
+        "behavioral_fingerprint": {
+          "type": "object",
+          "required": ["probe_set", "results"],
+          "additionalProperties": false,
+          "properties": {
+            "probe_set": { "type": "string", "description": "Identifier of the fixed probe set (method out of scope)." },
+            "results": { "$ref": "#/$defs/artifact" }
+          }
+        }
+      }
+    },
+
+    "prompt_spec": {
+      "type": "object",
+      "required": ["kind", "template"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "type": "string", "enum": ["system", "developer", "tool_instructions", "few_shot", "user_template", "other"] },
+        "template": { "$ref": "#/$defs/artifact" },
+        "template_syntax": { "type": "string", "description": "Placeholder syntax of the template, e.g. none, mustache, jinja2, python-format." },
+        "variables": { "type": "array", "items": { "type": "string" }, "description": "Names of template variables. Set semantics." },
+        "applies_to": { "type": "array", "items": { "$ref": "#/$defs/ref" }, "description": "Model component ids this prompt is sent to." }
+      }
+    },
+
+    "tool_spec": {
+      "type": "object",
+      "required": ["name", "source", "interface", "privileges"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "source": { "type": "string", "enum": ["builtin", "mcp", "http_api", "function", "agent", "other"] },
+        "version": { "type": "string" },
+        "provider_ref": { "$ref": "#/$defs/ref", "description": "tool_provider component exposing this tool (e.g. an MCP server)." },
+        "endpoint": { "type": "string", "description": "Declared endpoint. Never include credentials." },
+        "interface": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "description": { "$ref": "#/$defs/artifact" },
+            "input_schema": { "$ref": "#/$defs/artifact" },
+            "output_schema": { "$ref": "#/$defs/artifact" }
+          }
+        },
+        "implementation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "version": { "type": "string" },
+            "artifact": { "$ref": "#/$defs/artifact" }
+          }
+        },
+        "privileges": { "$ref": "#/$defs/privileges" }
+      }
+    },
+    "privileges": {
+      "type": "object",
+      "required": ["side_effect", "data_access", "approval"],
+      "additionalProperties": false,
+      "properties": {
+        "side_effect": { "$ref": "#/$defs/side_effect" },
+        "data_access": { "$ref": "#/$defs/classification" },
+        "auth_scopes": { "type": "array", "items": { "type": "string" }, "description": "Declared OAuth scopes, IAM roles or API scopes. Never secrets. Set semantics." },
+        "principal": { "type": "string", "enum": ["none", "end_user_delegated", "service_identity", "agent_identity"], "description": "Whose identity the tool acts under." },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "spend": { "type": "array", "items": { "$ref": "#/$defs/periodic_amount" } },
+            "rate": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["count", "per"],
+                "additionalProperties": false,
+                "properties": { "count": { "type": "integer", "minimum": 0 }, "per": { "$ref": "#/$defs/period" } }
+              }
+            },
+            "records_per_call": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "approval": {
+          "type": "object",
+          "required": ["mode"],
+          "additionalProperties": false,
+          "properties": {
+            "mode": { "$ref": "#/$defs/approval_mode" },
+            "threshold": { "$ref": "#/$defs/amount", "description": "If present, approval applies only at or above this amount; if absent, to every call." }
+          }
+        }
+      }
+    },
+
+    "tool_provider_spec": {
+      "type": "object",
+      "required": ["kind", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "type": "string", "enum": ["mcp_server", "http_api", "package", "agent", "other"] },
+        "name": { "type": "string" },
+        "version": { "type": "string" },
+        "transport": { "type": "string", "description": "e.g. stdio, streamable_http." },
+        "endpoint": { "type": "string" },
+        "package": { "$ref": "#/$defs/artifact", "description": "Package or image digest of the provider implementation." }
+      }
+    },
+
+    "data_source_spec": {
+      "type": "object",
+      "required": ["name", "kind", "classification"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "kind": { "type": "string", "enum": ["document_store", "database", "file_store", "web", "api", "other"] },
+        "owner": { "type": "string" },
+        "location": { "type": "string", "description": "Declared identifier of the source system." },
+        "classification": { "$ref": "#/$defs/classification" },
+        "access_scope": { "type": "array", "items": { "type": "string" }, "description": "Declared scopes/partitions the agent may read. Set semantics." },
+        "snapshot": { "$ref": "#/$defs/artifact", "description": "Corpus snapshot: content hash where feasible, declared version otherwise." }
+      }
+    },
+
+    "retrieval_spec": {
+      "type": "object",
+      "required": ["sources"],
+      "additionalProperties": false,
+      "properties": {
+        "sources": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/ref" } },
+        "embedding_model_ref": { "$ref": "#/$defs/ref" },
+        "reranker_model_ref": { "$ref": "#/$defs/ref" },
+        "index": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "type": "string" },
+            "version": { "$ref": "#/$defs/artifact" }
+          }
+        },
+        "chunking": {
+          "type": "object",
+          "properties": {
+            "strategy": { "type": "string" },
+            "size": { "type": "integer" },
+            "overlap": { "type": "integer" },
+            "unit": { "type": "string" }
+          }
+        },
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "top_k": { "type": "integer" },
+            "similarity_threshold": { "type": "number" },
+            "filters": { "type": "object" }
+          }
+        }
+      }
+    },
+
+    "static_context_spec": {
+      "type": "object",
+      "required": ["name", "content"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "content": { "$ref": "#/$defs/artifact" },
+        "injection": { "type": "string", "enum": ["system_prompt", "prompt_prefix", "tool_context", "other"] },
+        "applies_to": { "type": "array", "items": { "$ref": "#/$defs/ref" } }
+      }
+    },
+
+    "memory_spec": {
+      "type": "object",
+      "required": ["mode"],
+      "additionalProperties": false,
+      "properties": {
+        "mode": { "type": "string", "enum": ["none", "session", "persistent"] },
+        "scope": { "type": "string", "enum": ["session", "user", "tenant", "global"], "description": "Ordered: session < user < tenant < global." },
+        "retention": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "max_age_days": { "type": "integer", "minimum": 0 },
+            "max_items": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "writes": { "type": "array", "items": { "type": "string" }, "description": "Categories of information written to memory. Set semantics." },
+        "classification": { "$ref": "#/$defs/classification" }
+      }
+    },
+
+    "guardrail_spec": {
+      "type": "object",
+      "required": ["kind", "positions", "enforcement"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "type": "string", "enum": ["input_filter", "output_filter", "classifier", "pii", "refusal_policy", "policy", "other"] },
+        "positions": { "type": "array", "minItems": 1, "items": { "type": "string", "enum": ["pre_model", "post_model", "pre_tool", "post_tool"] } },
+        "enforcement": { "type": "string", "enum": ["monitor", "flag", "redact", "block"], "description": "Ordered: monitor < flag < redact < block." },
+        "classifier_model_ref": { "$ref": "#/$defs/ref" },
+        "policy": { "$ref": "#/$defs/artifact" },
+        "threshold": { "type": "number" },
+        "applies_to": { "type": "array", "items": { "$ref": "#/$defs/ref" } }
+      }
+    },
+
+    "orchestration_spec": {
+      "type": "object",
+      "required": ["pattern"],
+      "additionalProperties": false,
+      "properties": {
+        "pattern": { "type": "string", "enum": ["single_loop", "planner_executor", "graph", "multi_agent", "workflow", "other"] },
+        "logic": { "$ref": "#/$defs/artifact", "description": "Control logic: code commit (declared_ref) or workflow/graph definition (content hash)." },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "max_iterations": { "type": "integer", "minimum": 0 },
+            "max_tool_calls": { "type": "integer", "minimum": 0 },
+            "timeout_seconds": { "type": "number", "minimum": 0 },
+            "retry": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "max_attempts": { "type": "integer", "minimum": 0 },
+                "backoff_seconds": { "type": "number", "minimum": 0 }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "autonomy_policy_spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "spend_ceilings": { "type": "array", "items": { "$ref": "#/$defs/periodic_amount" } },
+        "allowed_actions": { "type": "array", "items": { "type": "string" } },
+        "denied_actions": { "type": "array", "items": { "type": "string" } },
+        "approval_checkpoints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["action", "mode"],
+            "additionalProperties": false,
+            "properties": {
+              "action": { "type": "string" },
+              "mode": { "$ref": "#/$defs/approval_mode" },
+              "threshold": { "$ref": "#/$defs/amount" }
+            }
+          }
+        },
+        "escalation_rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "condition", "escalate_to"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "condition": { "type": "string" },
+              "escalate_to": { "type": "string" }
+            }
+          }
+        },
+        "max_autonomous_steps": { "type": "integer", "minimum": 0 }
+      }
+    },
+
+    "sub_agent_spec": {
+      "type": "object",
+      "required": ["role"],
+      "additionalProperties": false,
+      "properties": {
+        "role": { "type": "string" },
+        "root_hash": { "$ref": "#/$defs/hash" },
+        "back_reference": { "type": "string", "description": "For cycles only: declared identifier of an ancestor agent (not a hash)." },
+        "invocation": { "type": "string", "enum": ["delegate", "tool", "handoff", "other"] }
+      },
+      "oneOf": [{ "required": ["root_hash"] }, { "required": ["back_reference"] }]
+    },
+
+    "runtime_spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "image": { "$ref": "#/$defs/artifact" },
+        "framework": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "name": { "type": "string" }, "version": { "type": "string" } }
+        },
+        "language": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "name": { "type": "string" }, "version": { "type": "string" } }
+        },
+        "region": { "type": "string" }
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+[build-system]
+requires = ["hatchling>=1.18"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agent-manifest"
+version = "0.1.0"
+description = "Reference implementation of the Agent Manifest specification: modular, hashable fingerprints for AI agents."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+authors = [{ name = "Vasudevan Surendran" }]
+dependencies = ["jsonschema>=4.18", "click>=8.1"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+amf = "agent_manifest.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["agent_manifest"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"schema" = "agent_manifest/_data/schema"
+"policies" = "agent_manifest/_data/policies"
+
+[tool.hatch.build.targets.sdist]
+include = ["agent_manifest", "schema", "policies", "examples", "tests", "test-vectors", "*.md", "LICENSE*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

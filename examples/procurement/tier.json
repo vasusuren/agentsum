@@ -1,0 +1,43 @@
+{
+  "result_format": "amf-tier/0.1",
+  "tier": 2,
+  "tier_name": "Material change",
+  "policy": {
+    "id": "amf-default",
+    "version": "0.1.0"
+  },
+  "root_a": "sha256:05bed5db1a01756b11b99c075dd82cac6dde0f5dd6f74b145592f2d83824eb8d",
+  "root_b": "sha256:1bc39ccc97323bddcbfe9693891e48cd14b5918950ffde16ba284c6fc3916592",
+  "reasons": [
+    {
+      "tier": 2,
+      "rule": "model-swap",
+      "facet": "model.provider_changed",
+      "path": "sub_agent:planner/model:planner-llm",
+      "component_type": "model",
+      "component_id": "planner-llm",
+      "fields": [
+        "spec.family",
+        "spec.model_id",
+        "spec.provider",
+        "spec.snapshot"
+      ],
+      "detail": "family: reasoning -> deep-planner; model_id: reasoning-large -> deep-planner-xl; provider: example-model-provider -> other-model-provider; snapshot: 2026-07-01 -> 2026-09-20",
+      "rule_description": "Different model or different provider"
+    },
+    {
+      "tier": 0,
+      "rule": "metadata-only",
+      "facet": "metadata.changed",
+      "path": "metadata",
+      "component_type": "metadata",
+      "component_id": "metadata",
+      "fields": [
+        "metadata.updated_at",
+        "metadata.version_label"
+      ],
+      "detail": "metadata.updated_at added (2026-10-25T10:00:00Z); metadata.version_label: v1 -> v2",
+      "rule_description": "Metadata never affects behaviour"
+    }
+  ]
+}

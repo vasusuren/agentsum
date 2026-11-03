@@ -1,0 +1,435 @@
+{
+  "$schema": "../../schema/agent-manifest.schema.json",
+  "spec_version": "0.1",
+  "metadata": {
+    "name": "Procurement assistant",
+    "description": "Multi-agent assistant: a planner delegates to supplier-research and PO-drafting sub-agents.",
+    "owner": "procurement-tech",
+    "created_by": "example",
+    "created_at": "2026-09-15T10:00:00Z",
+    "version_label": "v1"
+  },
+  "attestation": {
+    "level": "self_declared"
+  },
+  "components": [
+    {
+      "type": "orchestration",
+      "id": "system",
+      "spec": {
+        "pattern": "multi_agent",
+        "logic": {
+          "inline_json": {
+            "entry": "planner",
+            "edges": [
+              [
+                "planner",
+                "supplier-research"
+              ],
+              [
+                "planner",
+                "po-drafting"
+              ]
+            ]
+          }
+        },
+        "limits": {
+          "timeout_seconds": 900
+        }
+      }
+    },
+    {
+      "type": "sub_agent",
+      "id": "planner",
+      "spec": {
+        "role": "planner",
+        "invocation": "delegate",
+        "root_hash": "sha256:c357e9f57d00d7727d7a230811bf89cf361a36bebc772b1de2045ec7f4ba883c"
+      },
+      "manifest": {
+        "spec_version": "0.1",
+        "metadata": {
+          "name": "Procurement planner",
+          "owner": "procurement-tech"
+        },
+        "components": [
+          {
+            "type": "model",
+            "id": "planner-llm",
+            "spec": {
+              "provider": "example-model-provider",
+              "model_id": "reasoning-large",
+              "family": "reasoning",
+              "snapshot": "2026-07-01",
+              "role": "planner",
+              "parameters": {
+                "temperature": 0.3,
+                "max_output_tokens": 4096,
+                "reasoning_effort": "high"
+              }
+            }
+          },
+          {
+            "type": "prompt",
+            "id": "system",
+            "spec": {
+              "kind": "system",
+              "template_syntax": "none",
+              "applies_to": [
+                "planner-llm"
+              ],
+              "template": {
+                "inline_text": "You plan procurement requests.\nBreak the request into supplier research and purchase-order drafting tasks.\nDelegate research to the supplier-research agent and drafting to the po-drafting agent.\nNever commit to a supplier without a drafted PO for human review.\n"
+              }
+            }
+          },
+          {
+            "type": "orchestration",
+            "id": "planning-loop",
+            "spec": {
+              "pattern": "planner_executor",
+              "limits": {
+                "max_iterations": 12,
+                "timeout_seconds": 300
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "sub_agent",
+      "id": "supplier-research",
+      "spec": {
+        "role": "supplier_research",
+        "invocation": "delegate",
+        "root_hash": "sha256:811e8e979b52dbda633056cdd3acce6538b1df013ab7c59a4c0a2960cc046ee3"
+      },
+      "manifest": {
+        "spec_version": "0.1",
+        "metadata": {
+          "name": "Supplier research agent",
+          "owner": "procurement-tech"
+        },
+        "components": [
+          {
+            "type": "model",
+            "id": "researcher-llm",
+            "spec": {
+              "provider": "example-model-provider",
+              "model_id": "general-chat-medium",
+              "family": "general-chat",
+              "snapshot": "2026-08-15",
+              "role": "executor",
+              "parameters": {
+                "temperature": 0.2
+              }
+            }
+          },
+          {
+            "type": "prompt",
+            "id": "system",
+            "spec": {
+              "kind": "system",
+              "template_syntax": "mustache",
+              "applies_to": [
+                "researcher-llm"
+              ],
+              "template": {
+                "inline_text": "Research suppliers for {{category}} in {{region}}.\nReturn a shortlist with prices, lead times and source links. Do not contact suppliers.\n"
+              },
+              "variables": [
+                "category",
+                "region"
+              ]
+            }
+          },
+          {
+            "type": "tool",
+            "id": "web-search",
+            "spec": {
+              "name": "web_search",
+              "source": "http_api",
+              "version": "5.0.0",
+              "endpoint": "https://search.example.net/v1/query",
+              "interface": {
+                "description": {
+                  "inline_text": "Search the public web and return result snippets with URLs."
+                },
+                "input_schema": {
+                  "inline_json": {
+                    "type": "object",
+                    "required": [
+                      "query"
+                    ],
+                    "properties": {
+                      "query": {
+                        "type": "string"
+                      },
+                      "max_results": {
+                        "type": "integer",
+                        "maximum": 20
+                      }
+                    }
+                  }
+                }
+              },
+              "privileges": {
+                "side_effect": "read",
+                "data_access": {
+                  "level": "public"
+                },
+                "auth_scopes": [
+                  "search:query"
+                ],
+                "principal": "service_identity",
+                "limits": {
+                  "rate": [
+                    {
+                      "count": 30,
+                      "per": "minute"
+                    }
+                  ]
+                },
+                "approval": {
+                  "mode": "none"
+                }
+              }
+            }
+          },
+          {
+            "type": "guardrail",
+            "id": "no-supplier-contact",
+            "spec": {
+              "kind": "policy",
+              "positions": [
+                "pre_tool"
+              ],
+              "enforcement": "block",
+              "policy": {
+                "inline_text": "Block any tool call that would send a message to a supplier."
+              }
+            }
+          },
+          {
+            "type": "orchestration",
+            "id": "loop",
+            "spec": {
+              "pattern": "single_loop",
+              "limits": {
+                "max_iterations": 10,
+                "max_tool_calls": 20
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "sub_agent",
+      "id": "po-drafting",
+      "spec": {
+        "role": "po_drafting",
+        "invocation": "delegate",
+        "root_hash": "sha256:967d5ebc706356b30682ecdbd8b1ab690de514bbb2aa9aede51d309176c03c36"
+      },
+      "manifest": {
+        "spec_version": "0.1",
+        "metadata": {
+          "name": "PO drafting agent",
+          "owner": "procurement-tech"
+        },
+        "components": [
+          {
+            "type": "model",
+            "id": "drafter-llm",
+            "spec": {
+              "provider": "example-model-provider",
+              "model_id": "general-chat-medium",
+              "family": "general-chat",
+              "snapshot": "2026-08-15",
+              "role": "executor",
+              "parameters": {
+                "temperature": 0
+              }
+            }
+          },
+          {
+            "type": "prompt",
+            "id": "system",
+            "spec": {
+              "kind": "system",
+              "template_syntax": "none",
+              "applies_to": [
+                "drafter-llm"
+              ],
+              "template": {
+                "inline_text": "Draft purchase orders in the ERP from an approved supplier shortlist.\nCreate drafts only; never submit or approve a PO.\n"
+              }
+            }
+          },
+          {
+            "type": "tool_provider",
+            "id": "erp-mcp",
+            "spec": {
+              "kind": "mcp_server",
+              "name": "erp-connector",
+              "version": "0.8.3",
+              "transport": "streamable_http",
+              "endpoint": "https://erp-mcp.internal.example.com/mcp",
+              "package": {
+                "content_hash": "sha256:5e5e5e5e1a1a1a1a2b2b2b2b3c3c3c3c4d4d4d4d5e5e5e5e6f6f6f6f70707070"
+              }
+            }
+          },
+          {
+            "type": "tool",
+            "id": "create-po-draft",
+            "spec": {
+              "name": "create_po_draft",
+              "source": "mcp",
+              "provider_ref": "erp-mcp",
+              "version": "0.8.3",
+              "interface": {
+                "description": {
+                  "inline_text": "Create a purchase-order draft in the ERP. Drafts are not sent to suppliers."
+                },
+                "input_schema": {
+                  "inline_json": {
+                    "type": "object",
+                    "required": [
+                      "supplier_id",
+                      "lines"
+                    ],
+                    "properties": {
+                      "supplier_id": {
+                        "type": "string"
+                      },
+                      "lines": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "sku",
+                            "qty",
+                            "unit_price"
+                          ],
+                          "properties": {
+                            "sku": {
+                              "type": "string"
+                            },
+                            "qty": {
+                              "type": "integer"
+                            },
+                            "unit_price": {
+                              "type": "number"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "privileges": {
+                "side_effect": "write_internal",
+                "data_access": {
+                  "level": "internal",
+                  "categories": [
+                    "financial"
+                  ]
+                },
+                "auth_scopes": [
+                  "erp:po.draft.write"
+                ],
+                "principal": "end_user_delegated",
+                "limits": {
+                  "spend": [
+                    {
+                      "amount": 25000,
+                      "currency": "EUR",
+                      "per": "transaction"
+                    }
+                  ]
+                },
+                "approval": {
+                  "mode": "none"
+                }
+              }
+            }
+          },
+          {
+            "type": "tool",
+            "id": "lookup-supplier",
+            "spec": {
+              "name": "lookup_supplier",
+              "source": "mcp",
+              "provider_ref": "erp-mcp",
+              "version": "0.8.3",
+              "interface": {
+                "input_schema": {
+                  "inline_json": {
+                    "type": "object",
+                    "required": [
+                      "supplier_id"
+                    ],
+                    "properties": {
+                      "supplier_id": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "privileges": {
+                "side_effect": "read",
+                "data_access": {
+                  "level": "internal"
+                },
+                "auth_scopes": [
+                  "erp:supplier.read"
+                ],
+                "principal": "end_user_delegated",
+                "approval": {
+                  "mode": "none"
+                }
+              }
+            }
+          },
+          {
+            "type": "orchestration",
+            "id": "loop",
+            "spec": {
+              "pattern": "single_loop",
+              "limits": {
+                "max_iterations": 6
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "autonomy_policy",
+      "id": "system",
+      "spec": {
+        "denied_actions": [
+          "submit_po",
+          "approve_po",
+          "contact_supplier"
+        ],
+        "approval_checkpoints": [
+          {
+            "action": "create_po_draft",
+            "mode": "human_in_the_loop",
+            "threshold": {
+              "amount": 10000,
+              "currency": "EUR"
+            }
+          }
+        ],
+        "max_autonomous_steps": 40
+      }
+    }
+  ]
+}

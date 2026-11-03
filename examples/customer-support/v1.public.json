@@ -1,0 +1,249 @@
+{
+  "$schema": "../../schema/agent-manifest.schema.json",
+  "spec_version": "0.1",
+  "metadata": {
+    "name": "Customer support agent",
+    "description": "Answers customer questions, looks up tickets and issues small refunds.",
+    "owner": "support-platform-team",
+    "created_by": "example",
+    "created_at": "2026-10-01T09:00:00Z",
+    "version_label": "1.0.0"
+  },
+  "attestation": {
+    "level": "self_declared"
+  },
+  "components": [
+    {
+      "type": "model",
+      "id": "primary",
+      "spec": {
+        "provider": "example-model-provider",
+        "model_id": "general-chat-large",
+        "family": "general-chat",
+        "snapshot": "2026-08-15",
+        "role": "primary",
+        "endpoint": {
+          "region": "eu-west"
+        },
+        "parameters": {
+          "temperature": 0.2,
+          "max_output_tokens": 1024,
+          "tool_choice": "auto"
+        }
+      }
+    },
+    {
+      "type": "model",
+      "id": "embedder",
+      "spec": {
+        "provider": "example-model-provider",
+        "model_id": "text-embed-small",
+        "family": "text-embed",
+        "snapshot": "2026-03-01",
+        "role": "embedder"
+      }
+    },
+    {
+      "type": "prompt",
+      "id": "system",
+      "spec": {
+        "kind": "system",
+        "template_syntax": "mustache",
+        "variables": [
+          "customer_name",
+          "locale"
+        ],
+        "applies_to": [
+          "primary"
+        ],
+        "template": {
+          "content_hash": "sha256:bb9510ad450b8381bfc0c5212b2ad2d1f873c1d54da70906787ac525284ad436"
+        }
+      }
+    },
+    {
+      "type": "data_source",
+      "id": "help-center",
+      "spec": {
+        "name": "Help-center articles",
+        "kind": "document_store",
+        "owner": "support-content-team",
+        "classification": {
+          "level": "public"
+        },
+        "snapshot": {
+          "declared_ref": "help-center-export-2026-09-30"
+        }
+      }
+    },
+    {
+      "type": "retrieval",
+      "id": "kb",
+      "spec": {
+        "sources": [
+          "help-center"
+        ],
+        "embedding_model_ref": "embedder",
+        "index": {
+          "kind": "vector",
+          "version": {
+            "declared_ref": "kb-index-2026-09-30"
+          }
+        },
+        "chunking": {
+          "strategy": "heading",
+          "size": 800,
+          "overlap": 100,
+          "unit": "tokens"
+        },
+        "parameters": {
+          "top_k": 5,
+          "similarity_threshold": 0.35
+        }
+      }
+    },
+    {
+      "type": "tool",
+      "id": "ticket-lookup",
+      "spec": {
+        "name": "lookup_ticket",
+        "source": "http_api",
+        "version": "2.3.0",
+        "endpoint": "https://helpdesk.example.com/api/v2/tickets",
+        "interface": {
+          "description": {
+            "content_hash": "sha256:38799b28f63791c6c6dafd5cb66a47bcb89c167ff49eaa81225985e76776ccd3"
+          },
+          "input_schema": {
+            "content_hash": "sha256:8888fc75ce856801c21f56c13977249bf0f0e86fac5980759d8b2f3d3e3f12c2"
+          }
+        },
+        "privileges": {
+          "side_effect": "read",
+          "data_access": {
+            "level": "confidential",
+            "categories": [
+              "personal"
+            ]
+          },
+          "auth_scopes": [
+            "tickets:read"
+          ],
+          "principal": "service_identity",
+          "limits": {
+            "rate": [
+              {
+                "count": 60,
+                "per": "minute"
+              }
+            ],
+            "records_per_call": 1
+          },
+          "approval": {
+            "mode": "none"
+          }
+        }
+      }
+    },
+    {
+      "type": "tool",
+      "id": "issue-refund",
+      "leaf_hash": "sha256:1851e7a8e571014d5fd528fa840100c737e140fd0151e47d59b83d76e0d2ae7c"
+    },
+    {
+      "type": "guardrail",
+      "id": "pii-output",
+      "spec": {
+        "kind": "pii",
+        "positions": [
+          "post_model"
+        ],
+        "enforcement": "redact",
+        "policy": {
+          "content_hash": "sha256:621c4acdda5b345390e3f8a5a374a12431d136e9af176ba95176e11f02bc04eb"
+        }
+      }
+    },
+    {
+      "type": "orchestration",
+      "id": "main",
+      "spec": {
+        "pattern": "single_loop",
+        "logic": {
+          "declared_ref": "git+https://git.example.com/support/agent@4f1c2a9e0b7d3c5a6e8f9a0b1c2d3e4f5a6b7c8d"
+        },
+        "limits": {
+          "max_iterations": 8,
+          "timeout_seconds": 60,
+          "retry": {
+            "max_attempts": 2,
+            "backoff_seconds": 1.5
+          }
+        }
+      }
+    },
+    {
+      "type": "autonomy_policy",
+      "id": "default",
+      "spec": {
+        "spend_ceilings": [
+          {
+            "amount": 5000,
+            "currency": "EUR",
+            "per": "day"
+          }
+        ],
+        "denied_actions": [
+          "close_account",
+          "change_payment_method"
+        ],
+        "approval_checkpoints": [
+          {
+            "action": "issue_refund",
+            "mode": "human_in_the_loop",
+            "threshold": {
+              "amount": 100,
+              "currency": "EUR"
+            }
+          }
+        ],
+        "escalation_rules": [
+          {
+            "id": "angry-customer",
+            "condition": "customer requests a human or sentiment is strongly negative",
+            "escalate_to": "tier-2-support-queue"
+          }
+        ]
+      }
+    },
+    {
+      "type": "memory",
+      "id": "conversation",
+      "spec": {
+        "mode": "session",
+        "scope": "session",
+        "writes": [
+          "conversation_turns"
+        ]
+      }
+    },
+    {
+      "type": "runtime",
+      "id": "deployment",
+      "spec": {
+        "image": {
+          "content_hash": "sha256:3b1f0c9e2d4a6b8c0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f"
+        },
+        "framework": {
+          "name": "example-agent-runtime",
+          "version": "3.2.1"
+        },
+        "language": {
+          "name": "python",
+          "version": "3.12"
+        },
+        "region": "eu-west"
+      }
+    }
+  ]
+}

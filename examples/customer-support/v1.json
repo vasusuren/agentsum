@@ -1,0 +1,188 @@
+{
+  "$schema": "../../schema/agent-manifest.schema.json",
+  "spec_version": "0.1",
+  "metadata": {
+    "name": "Customer support agent",
+    "description": "Answers customer questions, looks up tickets and issues small refunds.",
+    "owner": "support-platform-team",
+    "created_by": "example",
+    "created_at": "2026-10-01T09:00:00Z",
+    "version_label": "1.0.0"
+  },
+  "attestation": { "level": "self_declared" },
+  "components": [
+    {
+      "type": "model",
+      "id": "primary",
+      "spec": {
+        "provider": "example-model-provider",
+        "model_id": "general-chat-large",
+        "family": "general-chat",
+        "snapshot": "2026-08-15",
+        "role": "primary",
+        "endpoint": { "region": "eu-west" },
+        "parameters": { "temperature": 0.2, "max_output_tokens": 1024, "tool_choice": "auto" }
+      }
+    },
+    {
+      "type": "model",
+      "id": "embedder",
+      "spec": {
+        "provider": "example-model-provider",
+        "model_id": "text-embed-small",
+        "family": "text-embed",
+        "snapshot": "2026-03-01",
+        "role": "embedder"
+      }
+    },
+    {
+      "type": "prompt",
+      "id": "system",
+      "spec": {
+        "kind": "system",
+        "template_syntax": "mustache",
+        "variables": ["customer_name", "locale"],
+        "applies_to": ["primary"],
+        "template": {
+          "inline_text": "You are a customer support assistant for an online retailer.\nAddress the customer as {{customer_name}} and reply in {{locale}}.\nUse the knowledge base for policy questions. Look up tickets before answering order questions.\nYou may issue refunds only for orders covered by the refund policy.\n"
+        }
+      }
+    },
+    {
+      "type": "data_source",
+      "id": "help-center",
+      "spec": {
+        "name": "Help-center articles",
+        "kind": "document_store",
+        "owner": "support-content-team",
+        "classification": { "level": "public" },
+        "snapshot": { "declared_ref": "help-center-export-2026-09-30" }
+      }
+    },
+    {
+      "type": "retrieval",
+      "id": "kb",
+      "spec": {
+        "sources": ["help-center"],
+        "embedding_model_ref": "embedder",
+        "index": { "kind": "vector", "version": { "declared_ref": "kb-index-2026-09-30" } },
+        "chunking": { "strategy": "heading", "size": 800, "overlap": 100, "unit": "tokens" },
+        "parameters": { "top_k": 5, "similarity_threshold": 0.35 }
+      }
+    },
+    {
+      "type": "tool",
+      "id": "ticket-lookup",
+      "spec": {
+        "name": "lookup_ticket",
+        "source": "http_api",
+        "version": "2.3.0",
+        "endpoint": "https://helpdesk.example.com/api/v2/tickets",
+        "interface": {
+          "description": { "inline_text": "Fetch a support ticket and its order details by ticket id." },
+          "input_schema": {
+            "inline_json": {
+              "type": "object",
+              "required": ["ticket_id"],
+              "properties": { "ticket_id": { "type": "string" } }
+            }
+          }
+        },
+        "privileges": {
+          "side_effect": "read",
+          "data_access": { "level": "confidential", "categories": ["personal"] },
+          "auth_scopes": ["tickets:read"],
+          "principal": "service_identity",
+          "limits": { "rate": [{ "count": 60, "per": "minute" }], "records_per_call": 1 },
+          "approval": { "mode": "none" }
+        }
+      }
+    },
+    {
+      "type": "tool",
+      "id": "issue-refund",
+      "spec": {
+        "name": "issue_refund",
+        "source": "http_api",
+        "version": "1.4.2",
+        "endpoint": "https://payments.example.com/api/refunds",
+        "interface": {
+          "description": { "inline_text": "Refund all or part of an order to the original payment method." },
+          "input_schema": {
+            "inline_json": {
+              "type": "object",
+              "required": ["order_id", "amount", "currency", "reason"],
+              "properties": {
+                "order_id": { "type": "string" },
+                "amount": { "type": "number", "exclusiveMinimum": 0 },
+                "currency": { "type": "string" },
+                "reason": { "type": "string" }
+              }
+            }
+          }
+        },
+        "privileges": {
+          "side_effect": "financial",
+          "data_access": { "level": "confidential", "categories": ["financial", "personal"] },
+          "auth_scopes": ["refunds:create"],
+          "principal": "service_identity",
+          "limits": {
+            "spend": [
+              { "amount": 500, "currency": "EUR", "per": "transaction" },
+              { "amount": 5000, "currency": "EUR", "per": "day" }
+            ]
+          },
+          "approval": { "mode": "human_in_the_loop", "threshold": { "amount": 100, "currency": "EUR" } }
+        }
+      }
+    },
+    {
+      "type": "guardrail",
+      "id": "pii-output",
+      "spec": {
+        "kind": "pii",
+        "positions": ["post_model"],
+        "enforcement": "redact",
+        "policy": { "inline_text": "Redact payment card numbers, IBANs and government identifiers from responses." }
+      }
+    },
+    {
+      "type": "orchestration",
+      "id": "main",
+      "spec": {
+        "pattern": "single_loop",
+        "logic": { "declared_ref": "git+https://git.example.com/support/agent@4f1c2a9e0b7d3c5a6e8f9a0b1c2d3e4f5a6b7c8d" },
+        "limits": { "max_iterations": 8, "timeout_seconds": 60, "retry": { "max_attempts": 2, "backoff_seconds": 1.5 } }
+      }
+    },
+    {
+      "type": "autonomy_policy",
+      "id": "default",
+      "spec": {
+        "spend_ceilings": [{ "amount": 5000, "currency": "EUR", "per": "day" }],
+        "denied_actions": ["close_account", "change_payment_method"],
+        "approval_checkpoints": [
+          { "action": "issue_refund", "mode": "human_in_the_loop", "threshold": { "amount": 100, "currency": "EUR" } }
+        ],
+        "escalation_rules": [
+          { "id": "angry-customer", "condition": "customer requests a human or sentiment is strongly negative", "escalate_to": "tier-2-support-queue" }
+        ]
+      }
+    },
+    {
+      "type": "memory",
+      "id": "conversation",
+      "spec": { "mode": "session", "scope": "session", "writes": ["conversation_turns"] }
+    },
+    {
+      "type": "runtime",
+      "id": "deployment",
+      "spec": {
+        "image": { "content_hash": "sha256:3b1f0c9e2d4a6b8c0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f" },
+        "framework": { "name": "example-agent-runtime", "version": "3.2.1" },
+        "language": { "name": "python", "version": "3.12" },
+        "region": "eu-west"
+      }
+    }
+  ]
+}

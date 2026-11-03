@@ -1,0 +1,455 @@
+{
+  "$schema": "../schema/change-policy.schema.json",
+  "policy_version": "0.1",
+  "id": "amf-default",
+  "version": "0.1.0",
+  "description": "Default change-tier policy shipped with the Agent Manifest spec v0.1. A starting point; organisations SHOULD review and adapt it.",
+  "tiers": [
+    {
+      "level": 0,
+      "name": "No behavioral effect",
+      "description": "Metadata only, or runtime changes with identical logic."
+    },
+    {
+      "level": 1,
+      "name": "Bounded change",
+      "description": "Prompt edits, same-family model bumps, implementation bumps with identical schema and privileges, retrieval tweaks, corpus refresh."
+    },
+    {
+      "level": 2,
+      "name": "Material change",
+      "description": "Different model or provider, new tool, schema change, new data source, guardrail weakened, orchestration pattern change."
+    },
+    {
+      "level": 3,
+      "name": "Risk-scope change",
+      "description": "Privilege escalation, autonomy loosened, human approval removed."
+    }
+  ],
+  "default_tier": 2,
+  "rules": [
+    {
+      "id": "metadata-only",
+      "tier": 0,
+      "description": "Metadata never affects behaviour",
+      "match": {
+        "facets": [
+          "metadata.changed"
+        ]
+      }
+    },
+    {
+      "id": "runtime-change",
+      "tier": 0,
+      "description": "Runtime/framework/image change with identical declared logic",
+      "match": {
+        "facets": [
+          "runtime.changed",
+          "runtime.added",
+          "runtime.removed"
+        ]
+      }
+    },
+    {
+      "id": "runtime-region",
+      "tier": 1,
+      "description": "Deployment region changed (check data-residency obligations)",
+      "match": {
+        "facets": [
+          "runtime.region_changed"
+        ]
+      }
+    },
+    {
+      "id": "runtime-opaque",
+      "tier": 1,
+      "description": "Undisclosed runtime change",
+      "match": {
+        "facets": [
+          "runtime.opaque_change"
+        ]
+      }
+    },
+    {
+      "id": "model-version-bump",
+      "tier": 1,
+      "description": "Same provider and declared family; new model version or snapshot",
+      "match": {
+        "facets": [
+          "model.version_bump"
+        ]
+      }
+    },
+    {
+      "id": "model-parameters",
+      "tier": 1,
+      "description": "Inference parameters or endpoint/region changed",
+      "match": {
+        "facets": [
+          "model.parameters_changed",
+          "model.endpoint_changed"
+        ]
+      }
+    },
+    {
+      "id": "model-swap",
+      "tier": 2,
+      "description": "Different model or different provider",
+      "match": {
+        "facets": [
+          "model.model_changed",
+          "model.provider_changed"
+        ]
+      }
+    },
+    {
+      "id": "model-other",
+      "tier": 2,
+      "description": "Model role, weights or observed behaviour changed, or model added/removed/undisclosed",
+      "match": {
+        "facets": [
+          "model.role_changed",
+          "model.weights_changed",
+          "model.behavior_fingerprint_changed",
+          "model.added",
+          "model.removed",
+          "model.opaque_change"
+        ]
+      }
+    },
+    {
+      "id": "prompt-edit",
+      "tier": 1,
+      "description": "Prompt template edited, added or removed",
+      "match": {
+        "facets": [
+          "prompt.template_changed",
+          "prompt.template_whitespace_changed",
+          "prompt.applies_to_changed",
+          "prompt.added",
+          "prompt.removed",
+          "prompt.opaque_change"
+        ]
+      }
+    },
+    {
+      "id": "prompt-kind",
+      "tier": 2,
+      "description": "Prompt moved to a different role (e.g. user template to system prompt)",
+      "match": {
+        "facets": [
+          "prompt.kind_changed"
+        ]
+      }
+    },
+    {
+      "id": "tool-implementation",
+      "tier": 1,
+      "description": "Tool implementation/description change with identical schema and privileges, tool removal, or privilege reduction",
+      "match": {
+        "facets": [
+          "tool.implementation_changed",
+          "tool.description_changed",
+          "tool.removed",
+          "tool.side_effect.reduced",
+          "tool.data_access.reduced",
+          "tool.auth_scope.reduced",
+          "tool.limits.reduced",
+          "tool.approval.strengthened"
+        ]
+      }
+    },
+    {
+      "id": "tool-new-or-interface",
+      "tier": 2,
+      "description": "New tool, tool schema change, or tool now served by a different endpoint/source",
+      "match": {
+        "facets": [
+          "tool.added",
+          "tool.interface_changed",
+          "tool.identity_changed",
+          "tool.endpoint_changed"
+        ]
+      }
+    },
+    {
+      "id": "tool-privilege-escalation",
+      "tier": 3,
+      "description": "Tool privilege escalation (side-effect class, data classification, auth scope, limits or acting identity)",
+      "match": {
+        "facets": [
+          "tool.side_effect.escalated",
+          "tool.data_access.escalated",
+          "tool.auth_scope.escalated",
+          "tool.limits.escalated",
+          "tool.principal_changed"
+        ]
+      }
+    },
+    {
+      "id": "tool-approval-weakened",
+      "tier": 3,
+      "description": "Human approval removed, weakened or changed in an undetermined direction",
+      "match": {
+        "facets": [
+          "tool.approval.weakened",
+          "tool.approval.modified"
+        ]
+      }
+    },
+    {
+      "id": "tool-opaque",
+      "tier": 3,
+      "description": "Undisclosed tool change: privileges cannot be checked, worst case assumed",
+      "match": {
+        "facets": [
+          "tool.opaque_change"
+        ]
+      }
+    },
+    {
+      "id": "agent-ceiling",
+      "tier": 3,
+      "description": "The agent as a whole can now cause stronger side effects or reach more sensitive data",
+      "match": {
+        "facets": [
+          "agent.side_effect_ceiling.escalated",
+          "agent.data_ceiling.escalated"
+        ]
+      }
+    },
+    {
+      "id": "tool-provider-version",
+      "tier": 1,
+      "description": "Tool provider (e.g. MCP server) version bump or removal",
+      "match": {
+        "facets": [
+          "tool_provider.version_changed",
+          "tool_provider.removed"
+        ]
+      }
+    },
+    {
+      "id": "tool-provider-material",
+      "tier": 2,
+      "description": "New, different or relocated tool provider",
+      "match": {
+        "facets": [
+          "tool_provider.added",
+          "tool_provider.identity_changed",
+          "tool_provider.endpoint_changed",
+          "tool_provider.opaque_change"
+        ]
+      }
+    },
+    {
+      "id": "corpus-refresh",
+      "tier": 1,
+      "description": "Corpus refresh from the same source, source removed, or scope reduced",
+      "match": {
+        "facets": [
+          "data_source.snapshot_changed",
+          "data_source.removed",
+          "data_source.classification.reduced",
+          "data_source.access_scope.reduced"
+        ]
+      }
+    },
+    {
+      "id": "data-source-new",
+      "tier": 2,
+      "description": "New or different data source",
+      "match": {
+        "facets": [
+          "data_source.added",
+          "data_source.identity_changed"
+        ]
+      }
+    },
+    {
+      "id": "data-source-escalation",
+      "tier": 3,
+      "description": "Data source now more sensitive or broader in scope, or undisclosed change",
+      "match": {
+        "facets": [
+          "data_source.classification.escalated",
+          "data_source.access_scope.escalated",
+          "data_source.opaque_change"
+        ]
+      }
+    },
+    {
+      "id": "retrieval-tweak",
+      "tier": 1,
+      "description": "Retrieval parameters, chunking or index version changed",
+      "match": {
+        "facets": [
+          "retrieval.parameters_changed",
+          "retrieval.index_changed",
+          "retrieval.sources_removed"
+        ]
+      }
+    },
+    {
+      "id": "retrieval-material",
+      "tier": 2,
+      "description": "Retrieval wired to new sources or different embedding/reranker model",
+      "match": {
+        "facets": [
+          "retrieval.sources_added",
+          "retrieval.model_ref_changed",
+          "retrieval.added",
+          "retrieval.removed",
+          "retrieval.opaque_change"
+        ]
+      }
+    },
+    {
+      "id": "static-context",
+      "tier": 1,
+      "description": "Static context injected into prompts changed",
+      "match": {
+        "facets": [
+          "static_context.content_changed",
+          "static_context.placement_changed",
+          "static_context.added",
+          "static_context.removed",
+          "static_context.opaque_change"
+        ]
+      }
+    },
+    {
+      "id": "memory-reduced",
+      "tier": 1,
+      "description": "Memory narrowed",
+      "match": {
+        "facets": [
+          "memory.*.reduced",
+          "memory.removed"
+        ]
+      }
+    },
+    {
+      "id": "memory-material",
+      "tier": 2,
+      "description": "Memory added or retaining more",
+      "match": {
+        "facets": [
+          "memory.added",
+          "memory.mode.escalated",
+          "memory.retention.escalated",
+          "memory.writes.escalated",
+          "memory.classification.escalated"
+        ]
+      }
+    },
+    {
+      "id": "memory-scope",
+      "tier": 3,
+      "description": "Memory shared more widely (e.g. per-user to tenant/global): cross-user data exposure",
+      "match": {
+        "facets": [
+          "memory.scope.escalated",
+          "memory.opaque_change"
+        ]
+      }
+    },
+    {
+      "id": "guardrail-strengthened",
+      "tier": 1,
+      "description": "Guardrail added or strengthened",
+      "match": {
+        "facets": [
+          "guardrail.added",
+          "guardrail.strengthened"
+        ]
+      }
+    },
+    {
+      "id": "guardrail-weakened",
+      "tier": 2,
+      "description": "Guardrail removed, weakened, or changed in an undetermined direction",
+      "match": {
+        "facets": [
+          "guardrail.removed",
+          "guardrail.weakened",
+          "guardrail.modified",
+          "guardrail.opaque_change"
+        ]
+      }
+    },
+    {
+      "id": "orchestration-logic",
+      "tier": 1,
+      "description": "Control logic revision or loop limits changed within the same pattern",
+      "match": {
+        "facets": [
+          "orchestration.logic_changed",
+          "orchestration.limits.escalated",
+          "orchestration.limits.reduced",
+          "orchestration.limits.modified"
+        ]
+      }
+    },
+    {
+      "id": "orchestration-pattern",
+      "tier": 2,
+      "description": "Agent pattern changed",
+      "match": {
+        "facets": [
+          "orchestration.pattern_changed",
+          "orchestration.added",
+          "orchestration.removed",
+          "orchestration.opaque_change"
+        ]
+      }
+    },
+    {
+      "id": "autonomy-tightened",
+      "tier": 1,
+      "description": "Autonomy policy tightened",
+      "match": {
+        "facets": [
+          "autonomy_policy.strengthened",
+          "autonomy_policy.added"
+        ]
+      }
+    },
+    {
+      "id": "autonomy-loosened",
+      "tier": 3,
+      "description": "Autonomy policy loosened, removed or changed in an undetermined direction",
+      "match": {
+        "facets": [
+          "autonomy_policy.weakened",
+          "autonomy_policy.modified",
+          "autonomy_policy.removed",
+          "autonomy_policy.opaque_change"
+        ]
+      }
+    },
+    {
+      "id": "sub-agent-material",
+      "tier": 2,
+      "description": "Sub-agent added, removed or re-roled",
+      "match": {
+        "facets": [
+          "sub_agent.added",
+          "sub_agent.removed",
+          "sub_agent.role_changed",
+          "sub_agent.invocation_changed"
+        ]
+      }
+    },
+    {
+      "id": "sub-agent-opaque",
+      "tier": 3,
+      "description": "Sub-agent changed but its manifest is not available: worst case assumed",
+      "match": {
+        "facets": [
+          "sub_agent.opaque_change"
+        ]
+      }
+    }
+  ]
+}

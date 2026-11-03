@@ -1,0 +1,19 @@
+{
+  "$schema": "../schema/change-policy.schema.json",
+  "policy_version": "0.1",
+  "id": "strict-example",
+  "version": "0.1.0",
+  "description": "Example of an organisation-specific policy for a regulated deployment: any change touching payment tools, or any model or prompt change, needs at least Tier 2 review. Only the rules that differ from the default are shown here for brevity; a real policy would include the full default rule set as well.",
+  "tiers": [
+    { "level": 0, "name": "No behavioral effect" },
+    { "level": 1, "name": "Bounded change" },
+    { "level": 2, "name": "Material change" },
+    { "level": 3, "name": "Risk-scope change" }
+  ],
+  "default_tier": 3,
+  "rules": [
+    { "id": "metadata-only", "tier": 0, "match": { "facets": ["metadata.changed"] }, "description": "Metadata never affects behaviour" },
+    { "id": "payments-tools-always-tier3", "tier": 3, "match": { "facets": ["tool.*"], "paths": ["tool:issue-refund", "tool:*payment*", "*/tool:issue-refund"] }, "description": "Any change to a payment-capable tool requires full re-approval" },
+    { "id": "model-or-prompt-at-least-tier2", "tier": 2, "match": { "facets": ["model.*", "prompt.*"] }, "description": "Regulated deployment: every model or prompt change is material" }
+  ]
+}

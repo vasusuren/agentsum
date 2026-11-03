@@ -1,0 +1,66 @@
+{
+  "result_format": "amf-tier/0.1",
+  "tier": 1,
+  "tier_name": "Bounded change",
+  "policy": {
+    "id": "amf-default",
+    "version": "0.1.0"
+  },
+  "root_a": "sha256:28a4a3fb1a72475b139b3765673bd065acea4ef613ec9c3df8d183afb142c95e",
+  "root_b": "sha256:fdb55a162d84f4f574a2ad2389ce4ab59a593f5136a60196523ea515281b27dc",
+  "reasons": [
+    {
+      "tier": 1,
+      "rule": "corpus-refresh",
+      "facet": "data_source.snapshot_changed",
+      "path": "data_source:policy-library",
+      "component_type": "data_source",
+      "component_id": "policy-library",
+      "fields": [
+        "spec.snapshot"
+      ],
+      "detail": "snapshot: sha256:c0ffee00c0ff… -> sha256:c0ffee01c0ff…",
+      "rule_description": "Corpus refresh from the same source, source removed, or scope reduced"
+    },
+    {
+      "tier": 1,
+      "rule": "prompt-edit",
+      "facet": "prompt.template_changed",
+      "path": "prompt:system",
+      "component_type": "prompt",
+      "component_id": "system",
+      "fields": [
+        "spec.template"
+      ],
+      "detail": "template: sha256:65618836439f… -> sha256:3eaa74ceb8e1…",
+      "rule_description": "Prompt template edited, added or removed"
+    },
+    {
+      "tier": 1,
+      "rule": "retrieval-tweak",
+      "facet": "retrieval.index_changed",
+      "path": "retrieval:policies",
+      "component_type": "retrieval",
+      "component_id": "policies",
+      "fields": [
+        "spec.index.version"
+      ],
+      "detail": "index.version: policy-index-2026-09-01 -> policy-index-2026-10-01",
+      "rule_description": "Retrieval parameters, chunking or index version changed"
+    },
+    {
+      "tier": 0,
+      "rule": "metadata-only",
+      "facet": "metadata.changed",
+      "path": "metadata",
+      "component_type": "metadata",
+      "component_id": "metadata",
+      "fields": [
+        "metadata.updated_at",
+        "metadata.version_label"
+      ],
+      "detail": "metadata.updated_at added (2026-10-01T08:00:00Z); metadata.version_label: 2026.09 -> 2026.10",
+      "rule_description": "Metadata never affects behaviour"
+    }
+  ]
+}

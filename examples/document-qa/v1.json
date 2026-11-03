@@ -1,0 +1,122 @@
+{
+  "$schema": "../../schema/agent-manifest.schema.json",
+  "spec_version": "0.1",
+  "metadata": {
+    "name": "Internal policy Q&A agent",
+    "description": "Answers employee questions from the internal policy library. Read-only.",
+    "owner": "people-operations",
+    "created_by": "example",
+    "created_at": "2026-09-01T08:00:00Z",
+    "version_label": "2026.09"
+  },
+  "attestation": { "level": "self_declared" },
+  "components": [
+    {
+      "type": "model",
+      "id": "answerer",
+      "spec": {
+        "provider": "example-model-provider",
+        "model_id": "general-chat-medium",
+        "family": "general-chat",
+        "snapshot": "2026-08-15",
+        "role": "primary",
+        "parameters": { "temperature": 0, "max_output_tokens": 800 }
+      }
+    },
+    {
+      "type": "model",
+      "id": "embedder",
+      "spec": {
+        "provider": "self-hosted",
+        "model_id": "open-embed-base",
+        "family": "open-embed",
+        "snapshot": "1.2",
+        "role": "embedder",
+        "weights": { "content_hash": "sha256:9a8b7c6d5e4f30211203f4e5d6c7b8a99a8b7c6d5e4f30211203f4e5d6c7b8a9" }
+      }
+    },
+    {
+      "type": "model",
+      "id": "reranker",
+      "spec": {
+        "provider": "self-hosted",
+        "model_id": "open-rerank-small",
+        "family": "open-rerank",
+        "snapshot": "0.9",
+        "role": "reranker",
+        "weights": { "content_hash": "sha256:1f2e3d4c5b6a79881f2e3d4c5b6a79881f2e3d4c5b6a79881f2e3d4c5b6a7988" }
+      }
+    },
+    {
+      "type": "prompt",
+      "id": "system",
+      "spec": {
+        "kind": "system",
+        "template_syntax": "none",
+        "applies_to": ["answerer"],
+        "template": {
+          "inline_text": "You answer questions about company policies using only the provided excerpts.\nCite the policy title and section for every statement.\nIf the excerpts do not answer the question, say so and suggest contacting People Operations.\n"
+        }
+      }
+    },
+    {
+      "type": "data_source",
+      "id": "policy-library",
+      "spec": {
+        "name": "Internal policy library",
+        "kind": "document_store",
+        "owner": "people-operations",
+        "location": "dms://policies/published",
+        "classification": { "level": "confidential" },
+        "access_scope": ["policies/published"],
+        "snapshot": { "content_hash": "sha256:c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00" }
+      }
+    },
+    {
+      "type": "retrieval",
+      "id": "policies",
+      "spec": {
+        "sources": ["policy-library"],
+        "embedding_model_ref": "embedder",
+        "reranker_model_ref": "reranker",
+        "index": { "kind": "hybrid", "version": { "declared_ref": "policy-index-2026-09-01" } },
+        "chunking": { "strategy": "section", "size": 600, "overlap": 60, "unit": "tokens" },
+        "parameters": { "top_k": 8, "similarity_threshold": 0.4 }
+      }
+    },
+    {
+      "type": "static_context",
+      "id": "glossary",
+      "spec": {
+        "name": "HR glossary",
+        "injection": "system_prompt",
+        "applies_to": ["system"],
+        "content": { "inline_text": "PTO: paid time off.\nLOA: leave of absence.\nHRBP: HR business partner.\n" }
+      }
+    },
+    {
+      "type": "guardrail",
+      "id": "scope",
+      "spec": {
+        "kind": "refusal_policy",
+        "positions": ["pre_model"],
+        "enforcement": "block",
+        "policy": { "inline_text": "Refuse requests for individual employees' records, salaries or performance data." }
+      }
+    },
+    {
+      "type": "orchestration",
+      "id": "main",
+      "spec": {
+        "pattern": "single_loop",
+        "logic": { "inline_json": { "steps": ["retrieve", "rerank", "answer"] } },
+        "limits": { "max_iterations": 1, "timeout_seconds": 30 }
+      }
+    },
+    {
+      "type": "memory",
+      "id": "conversation",
+      "spec": { "mode": "none" }
+    }
+  ]
+}
