@@ -6,7 +6,7 @@
     "id": "amf-default",
     "version": "0.1.0"
   },
-  "root_a": "sha256:5d7ef9b57368db62852ff79651362556250c0f3866cdc17bce12a15c039169e1",
+  "root_a": "sha256:9286cb20c2c816a804ccc82d835a969c53714a07e196b7e3289e10187b1d0d2e",
   "root_b": "sha256:3cdcdef7908a427a9c2b8741ddd59849b7c1365169675610d12080a6635df89a",
   "reasons": [
     {
@@ -76,7 +76,7 @@
       "fields": [
         "spec.template"
       ],
-      "detail": "template: sha256:000000000000… -> vadium-dev/pi@2026-10",
+      "detail": "template: anthropic/claude-code@2026-10 -> vadium-dev/pi@2026-10",
       "rule_description": "Prompt template edited, added or removed"
     },
     {

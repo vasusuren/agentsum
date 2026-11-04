@@ -1,6 +1,6 @@
 {
   "diff_format": "amf-diff/0.1",
-  "root_a": "sha256:5d7ef9b57368db62852ff79651362556250c0f3866cdc17bce12a15c039169e1",
+  "root_a": "sha256:9286cb20c2c816a804ccc82d835a969c53714a07e196b7e3289e10187b1d0d2e",
   "root_b": "sha256:3cdcdef7908a427a9c2b8741ddd59849b7c1365169675610d12080a6635df89a",
   "identical_root": false,
   "changes": [
@@ -71,14 +71,14 @@
       "component_id": "system",
       "change": "modified",
       "opaque": false,
-      "before_hash": "sha256:85b1c3d308ea1f8e5c2d83fc20fd37c3441142b43f1906e6171ad40f9af7cac8",
+      "before_hash": "sha256:bbd16e08d48fb7ea796516c635c403ad5892fc884a30309e9453a0b73f6a9e1d",
       "after_hash": "sha256:406fa76bc9dcdf5793e679e350d0d95735c579eb5c62c01e48096e7976a0d735",
       "fields": [
         {
           "field": "spec.template",
           "op": "changed",
           "before": {
-            "content_hash": "sha256:0000000000000000000000000000000000000000000000000000000000cc0000"
+            "declared_ref": "anthropic/claude-code@2026-10"
           },
           "after": {
             "declared_ref": "vadium-dev/pi@2026-10"
@@ -91,7 +91,7 @@
           "fields": [
             "spec.template"
           ],
-          "detail": "template: sha256:000000000000… -> vadium-dev/pi@2026-10"
+          "detail": "template: anthropic/claude-code@2026-10 -> vadium-dev/pi@2026-10"
         }
       ]
     },

@@ -14,7 +14,7 @@ Key headline results:
 | Brownfield excl. migration (n=70) | 90.4 | 95.5 | CC | 0.010 * |
 | Migration relay-race (n=20) | 80% TCR | 0% TCR | Pi | <0.001 |
 
-*Significance contingent on guardrail term; guardrail-neutralised p=0.094 ns.*
+*Significance contingent on guardrail term; guardrail-neutralised MW p=0.172 ns (Welch p=0.061 ns).*
 
 ---
 
@@ -22,8 +22,8 @@ Key headline results:
 
 | File | What it describes | Root hash |
 |------|-------------------|-----------|
-| `cc.json` | CC, single-shot, bedrock-eu | `sha256:5d7ef9b5…` |
-| `cc-relay.json` | CC, relay-race (5 × 300 s), bedrock-eu | `sha256:e44d4bf3…` |
+| `cc.json` | CC, single-shot, bedrock-eu | `sha256:9286cb20…` |
+| `cc-relay.json` | CC, relay-race (5 × 300 s), bedrock-eu | `sha256:065332af…` |
 | `pi.json` | Pi, single-shot, bedrock-eu | `sha256:3cdcdef7…` |
 | `pi-route.json` | Pi, single-shot, bedrock-eu-or-chatin-unknown | `sha256:2ac9a85a…` |
 
@@ -136,7 +136,7 @@ Get-FileHash results/trials.csv -Algorithm SHA256
 | `behavioral_fingerprint.results` | `sha256sum results/trials.csv` |
 | `static_context:repo-guidelines` | `amf-normalize repos/brownfield/CLAUDE.md \| sha256sum` |
 | `static_context:stack-description` | `amf-normalize repos/brownfield/AGENTS.md \| sha256sum` |
-| `prompt:system` (CC) | Placeholder hash — requires Anthropic to publish or attest the prompt text |
+| `prompt:system` (CC) | `declared_ref` — requires Anthropic to publish or attest the prompt text to produce a verifiable hash |
 | `prompt:system` (Pi) | Declared ref — requires Pi maintainers to pin to a commit hash |
 | Model components | Declared references — requires provider attestation (§10.3 of SPEC) |
 
@@ -187,9 +187,9 @@ sha256sum results/trials.csv
 | AMF feature | Where it appears |
 |---|---|
 | `model.behavioral_fingerprint` | Both agents commit to the same `trials.csv` probe results |
-| Content-redacted prompt (`content_hash` only) | CC `prompt:system` — proprietary text, structure visible |
+| Declared reference (identity known, content unverifiable) | CC `prompt:system` — proprietary to Anthropic; no hash computable without access to the text |
 | Declared reference | Pi `prompt:system` and both `orchestration.logic` — known identity, unverifiable content |
-| Three disclosure levels in one manifest | CC: model (inline), prompt (content-redacted), tools (inline), static_context (content_hash) |
+| Three disclosure levels in one manifest | CC: model (inline), prompt (declared_ref — proprietary), tools (inline), static_context (content_hash) |
 | Tier 1 / 2 / 3 in one example set | Route change (T1), architecture swap (T2), scaffold widening (T3) |
 | Manifest as threat-to-validity record | Pi route variant formally encodes the unknown-backend confound |
 | `autonomy_policy` as a distinct axis | Adding relay iterations is Tier 3 (autonomy widened), not just Tier 2 (orchestration changed) |

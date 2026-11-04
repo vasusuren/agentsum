@@ -32,8 +32,11 @@
         "kind": "system",
         "template_syntax": "none",
         "template": {
-          "content_hash": "sha256:0000000000000000000000000000000000000000000000000000000000cc0000"
+          "declared_ref": "anthropic/claude-code@2026-10"
         }
+      },
+      "annotations": {
+        "declared_ref_note": "Same prompt as cc.json — proprietary to Anthropic. declared_ref used because no content hash can be computed without access to the prompt text."
       }
     },
     {
@@ -159,7 +162,7 @@
         "limits": { "max_iterations": 5, "timeout_seconds": 300 }
       },
       "annotations": {
-        "strategy": "relay-race: harness re-invokes CC up to 5 times (300 s each). Each invocation receives the accumulated diff as context. Total budget: 1,500 s. Result: CC 0/10 TCR — hypothesised cause: read-first strategy consumes ~100–150 s per iteration, leaving insufficient time for the asyncpg→SQLAlchemy migration."
+        "strategy": "relay-race: harness re-invokes CC up to 5 times (300 s each). Each invocation receives the accumulated diff as context. Total budget: 1,500 s. Result: CC 0/10 TCR. Two competing mechanisms: H1 (reading exhausts window — 3/10 trials wrote 0 files); H2 (integration failure — 7/10 trials wrote 770–1,111 lines but tests broke). H2 is more supported. CC self-reported ~100–150 s reading per iteration; not directly measured."
       }
     },
     {

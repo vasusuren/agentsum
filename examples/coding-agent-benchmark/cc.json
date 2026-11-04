@@ -35,13 +35,13 @@
         "kind": "system",
         "template_syntax": "none",
         "template": {
-          "content_hash": "sha256:0000000000000000000000000000000000000000000000000000000000cc0000"
+          "declared_ref": "anthropic/claude-code@2026-10"
         }
       },
       "annotations": {
         "size": "~17,000–20,000 tokens (dynamic assembly: ~2,500 core identity + ~14,000–17,000 tool definitions + per-session dynamic context)",
         "architecture": "DISPOSITIONS-based: embeds professional judgment, blast-radius rules, and tool mini-manuals directly in the prompt. The tool definitions here are separate components; the prompt also contains operational guidance that cannot be separated from those definitions.",
-        "content_hash_note": "Placeholder hash — prompt text is proprietary to Anthropic. The hash will be updated when the prompt is published or independently attested."
+        "declared_ref_note": "Prompt text is proprietary to Anthropic; no content hash can be computed. declared_ref records the known identity without asserting a hash we did not compute. A verifiable hash requires Anthropic to publish or independently attest the prompt text."
       }
     },
     {
@@ -167,7 +167,7 @@
         "logic": { "declared_ref": "anthropic/claude-code@2026-10" },
         "limits": { "max_iterations": 1, "timeout_seconds": 300 }
       },
-      "annotations": { "strategy": "read-first: CC reads the full repository before acting. Typical codebase read: ~100–150 s (self-reported estimate). See relay variant (cc-relay.json) for the 5-iteration scaffold." }
+      "annotations": { "strategy": "read-first: CC reads the full repository before acting. Typical codebase read: ~100–150 s (CC self-reported estimate; not directly measured by the benchmark harness). See relay variant (cc-relay.json) for the 5-iteration scaffold." }
     },
     {
       "type": "autonomy_policy",

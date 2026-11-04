@@ -1,7 +1,7 @@
 {
   "diff_format": "amf-diff/0.1",
-  "root_a": "sha256:5d7ef9b57368db62852ff79651362556250c0f3866cdc17bce12a15c039169e1",
-  "root_b": "sha256:e44d4bf394aaae8c61caf969b7a9a8df0e8702ccbff1381419d3129ccbefd4ba",
+  "root_a": "sha256:9286cb20c2c816a804ccc82d835a969c53714a07e196b7e3289e10187b1d0d2e",
+  "root_b": "sha256:065332afa6797134fa9917053517a4820eb8838967267d45654f4a52a77df8cc",
   "identical_root": false,
   "changes": [
     {
