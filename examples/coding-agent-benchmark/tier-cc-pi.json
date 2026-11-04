@@ -1,0 +1,174 @@
+{
+  "result_format": "amf-tier/0.1",
+  "tier": 2,
+  "tier_name": "Material change",
+  "policy": {
+    "id": "amf-default",
+    "version": "0.1.0"
+  },
+  "root_a": "sha256:5d7ef9b57368db62852ff79651362556250c0f3866cdc17bce12a15c039169e1",
+  "root_b": "sha256:3cdcdef7908a427a9c2b8741ddd59849b7c1365169675610d12080a6635df89a",
+  "reasons": [
+    {
+      "tier": 2,
+      "rule": "tool-new-or-interface",
+      "facet": "tool.added",
+      "path": "tool:read-file",
+      "component_type": "tool",
+      "component_id": "read-file",
+      "fields": [],
+      "detail": "",
+      "rule_description": "New tool, tool schema change, or tool now served by a different endpoint/source"
+    },
+    {
+      "tier": 2,
+      "rule": "tool-new-or-interface",
+      "facet": "tool.added",
+      "path": "tool:run-command",
+      "component_type": "tool",
+      "component_id": "run-command",
+      "fields": [],
+      "detail": "",
+      "rule_description": "New tool, tool schema change, or tool now served by a different endpoint/source"
+    },
+    {
+      "tier": 2,
+      "rule": "tool-new-or-interface",
+      "facet": "tool.added",
+      "path": "tool:search-files",
+      "component_type": "tool",
+      "component_id": "search-files",
+      "fields": [],
+      "detail": "",
+      "rule_description": "New tool, tool schema change, or tool now served by a different endpoint/source"
+    },
+    {
+      "tier": 2,
+      "rule": "tool-new-or-interface",
+      "facet": "tool.added",
+      "path": "tool:write-file",
+      "component_type": "tool",
+      "component_id": "write-file",
+      "fields": [],
+      "detail": "",
+      "rule_description": "New tool, tool schema change, or tool now served by a different endpoint/source"
+    },
+    {
+      "tier": 1,
+      "rule": "orchestration-logic",
+      "facet": "orchestration.logic_changed",
+      "path": "orchestration:primary",
+      "component_type": "orchestration",
+      "component_id": "primary",
+      "fields": [
+        "spec.logic"
+      ],
+      "detail": "logic: anthropic/claude-code@2026-10 -> vadium-dev/pi@2026-10",
+      "rule_description": "Control logic revision or loop limits changed within the same pattern"
+    },
+    {
+      "tier": 1,
+      "rule": "prompt-edit",
+      "facet": "prompt.template_changed",
+      "path": "prompt:system",
+      "component_type": "prompt",
+      "component_id": "system",
+      "fields": [
+        "spec.template"
+      ],
+      "detail": "template: sha256:000000000000… -> vadium-dev/pi@2026-10",
+      "rule_description": "Prompt template edited, added or removed"
+    },
+    {
+      "tier": 1,
+      "rule": "tool-implementation",
+      "facet": "tool.removed",
+      "path": "tool:agent",
+      "component_type": "tool",
+      "component_id": "agent",
+      "fields": [],
+      "detail": "",
+      "rule_description": "Tool implementation/description change with identical schema and privileges, tool removal, or privilege reduction"
+    },
+    {
+      "tier": 1,
+      "rule": "tool-implementation",
+      "facet": "tool.removed",
+      "path": "tool:bash",
+      "component_type": "tool",
+      "component_id": "bash",
+      "fields": [],
+      "detail": "",
+      "rule_description": "Tool implementation/description change with identical schema and privileges, tool removal, or privilege reduction"
+    },
+    {
+      "tier": 1,
+      "rule": "tool-implementation",
+      "facet": "tool.removed",
+      "path": "tool:edit",
+      "component_type": "tool",
+      "component_id": "edit",
+      "fields": [],
+      "detail": "",
+      "rule_description": "Tool implementation/description change with identical schema and privileges, tool removal, or privilege reduction"
+    },
+    {
+      "tier": 1,
+      "rule": "tool-implementation",
+      "facet": "tool.removed",
+      "path": "tool:glob",
+      "component_type": "tool",
+      "component_id": "glob",
+      "fields": [],
+      "detail": "",
+      "rule_description": "Tool implementation/description change with identical schema and privileges, tool removal, or privilege reduction"
+    },
+    {
+      "tier": 1,
+      "rule": "tool-implementation",
+      "facet": "tool.removed",
+      "path": "tool:grep",
+      "component_type": "tool",
+      "component_id": "grep",
+      "fields": [],
+      "detail": "",
+      "rule_description": "Tool implementation/description change with identical schema and privileges, tool removal, or privilege reduction"
+    },
+    {
+      "tier": 1,
+      "rule": "tool-implementation",
+      "facet": "tool.removed",
+      "path": "tool:read",
+      "component_type": "tool",
+      "component_id": "read",
+      "fields": [],
+      "detail": "",
+      "rule_description": "Tool implementation/description change with identical schema and privileges, tool removal, or privilege reduction"
+    },
+    {
+      "tier": 1,
+      "rule": "tool-implementation",
+      "facet": "tool.removed",
+      "path": "tool:write",
+      "component_type": "tool",
+      "component_id": "write",
+      "fields": [],
+      "detail": "",
+      "rule_description": "Tool implementation/description change with identical schema and privileges, tool removal, or privilege reduction"
+    },
+    {
+      "tier": 0,
+      "rule": "metadata-only",
+      "facet": "metadata.changed",
+      "path": "metadata",
+      "component_type": "metadata",
+      "component_id": "metadata",
+      "fields": [
+        "metadata.description",
+        "metadata.name"
+      ],
+      "detail": "metadata.description: CC as deployed in the CC-vs-Pi benchmark (single-shot variant, GF and BF-standard tasks). System prompt content-redacted; tool privileges fully visible. -> Pi as deployed in the CC-vs-Pi benchmark (single-shot, bedrock-eu route). Conditionals-based architecture; <1,000-token system prompt.; metadata.name: Claude Code (CC) — coding-agent benchmark -> Pi — coding-agent benchmark",
+      "rule_description": "Metadata never affects behaviour"
+    }
+  ]
+}

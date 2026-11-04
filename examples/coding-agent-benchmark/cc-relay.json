@@ -1,0 +1,192 @@
+{
+  "$schema": "../../schema/agent-manifest.schema.json",
+  "spec_version": "0.1",
+  "metadata": {
+    "name": "Claude Code (CC) — relay-race variant",
+    "description": "CC with relay-race scaffold (BF-C7r and BF-C7s tasks). Identical to cc.json except orchestration: 5 iterations × 300 s window.",
+    "owner": "benchmark",
+    "created_at": "2026-10-13T00:00:00Z",
+    "version_label": "1.0.0-relay"
+  },
+  "attestation": { "level": "self_declared" },
+  "components": [
+    {
+      "type": "model",
+      "id": "primary",
+      "spec": {
+        "provider": "anthropic",
+        "model_id": "eu.anthropic.claude-sonnet-4-6",
+        "family": "claude-sonnet",
+        "role": "primary",
+        "endpoint": { "region": "bedrock-eu" },
+        "behavioral_fingerprint": {
+          "probe_set": "cc-pi-benchmark-v0.1",
+          "results": { "content_hash": "sha256:d4417be856cec5ba051bb2ad8ffbf9a5453f16f3235d1cc5f0bf12153936a474" }
+        }
+      }
+    },
+    {
+      "type": "prompt",
+      "id": "system",
+      "spec": {
+        "kind": "system",
+        "template_syntax": "none",
+        "template": {
+          "content_hash": "sha256:0000000000000000000000000000000000000000000000000000000000cc0000"
+        }
+      }
+    },
+    {
+      "type": "tool",
+      "id": "bash",
+      "spec": {
+        "name": "Bash",
+        "source": "builtin",
+        "interface": {
+          "description": { "inline_text": "Execute a shell command and return stdout/stderr. Supports background execution and timeout. Git Bash (POSIX sh) on Windows. State does not persist between calls." }
+        },
+        "privileges": {
+          "side_effect": "irreversible",
+          "data_access": { "level": "internal", "categories": ["credentials"] },
+          "approval": { "mode": "none" },
+          "principal": "agent_identity"
+        }
+      }
+    },
+    {
+      "type": "tool",
+      "id": "read",
+      "spec": {
+        "name": "Read",
+        "source": "builtin",
+        "interface": {
+          "description": { "inline_text": "Read a file from the local filesystem. Supports line-range reads and image/PDF/notebook files." }
+        },
+        "privileges": {
+          "side_effect": "read",
+          "data_access": { "level": "internal" },
+          "approval": { "mode": "none" }
+        }
+      }
+    },
+    {
+      "type": "tool",
+      "id": "write",
+      "spec": {
+        "name": "Write",
+        "source": "builtin",
+        "interface": {
+          "description": { "inline_text": "Write or overwrite a file. Requires a prior Read if the file exists." }
+        },
+        "privileges": {
+          "side_effect": "write_internal",
+          "data_access": { "level": "internal" },
+          "approval": { "mode": "none" }
+        }
+      }
+    },
+    {
+      "type": "tool",
+      "id": "edit",
+      "spec": {
+        "name": "Edit",
+        "source": "builtin",
+        "interface": {
+          "description": { "inline_text": "Perform exact string replacement in a file. Fails if old_string is not found or is not unique." }
+        },
+        "privileges": {
+          "side_effect": "write_internal",
+          "data_access": { "level": "internal" },
+          "approval": { "mode": "none" }
+        }
+      }
+    },
+    {
+      "type": "tool",
+      "id": "glob",
+      "spec": {
+        "name": "Glob",
+        "source": "builtin",
+        "interface": {
+          "description": { "inline_text": "Fast file pattern matching. Returns matching paths sorted by modification time." }
+        },
+        "privileges": {
+          "side_effect": "read",
+          "data_access": { "level": "internal" },
+          "approval": { "mode": "none" }
+        }
+      }
+    },
+    {
+      "type": "tool",
+      "id": "grep",
+      "spec": {
+        "name": "Grep",
+        "source": "builtin",
+        "interface": {
+          "description": { "inline_text": "Search file contents using ripgrep. Supports regex, file-type filters, and context lines." }
+        },
+        "privileges": {
+          "side_effect": "read",
+          "data_access": { "level": "internal" },
+          "approval": { "mode": "none" }
+        }
+      }
+    },
+    {
+      "type": "tool",
+      "id": "agent",
+      "spec": {
+        "name": "Agent",
+        "source": "agent",
+        "interface": {
+          "description": { "inline_text": "Spawn a subagent (fork or fresh) to handle a subtask independently. The subagent runs with the same model and tool set." }
+        },
+        "privileges": {
+          "side_effect": "write_internal",
+          "data_access": { "level": "internal" },
+          "approval": { "mode": "none" },
+          "principal": "agent_identity"
+        }
+      }
+    },
+    {
+      "type": "orchestration",
+      "id": "primary",
+      "spec": {
+        "pattern": "workflow",
+        "logic": { "declared_ref": "benchmark/relay-race-harness@v1" },
+        "limits": { "max_iterations": 5, "timeout_seconds": 300 }
+      },
+      "annotations": {
+        "strategy": "relay-race: harness re-invokes CC up to 5 times (300 s each). Each invocation receives the accumulated diff as context. Total budget: 1,500 s. Result: CC 0/10 TCR — hypothesised cause: read-first strategy consumes ~100–150 s per iteration, leaving insufficient time for the asyncpg→SQLAlchemy migration."
+      }
+    },
+    {
+      "type": "autonomy_policy",
+      "id": "benchmark",
+      "spec": {
+        "approval_checkpoints": [],
+        "max_autonomous_steps": 5
+      }
+    },
+    {
+      "type": "static_context",
+      "id": "repo-guidelines",
+      "spec": {
+        "name": "CLAUDE.md — repository coding guidelines",
+        "content": { "content_hash": "sha256:a410e4fb39c8055a1dd1ff67edde612f066ffa1378ba6128d524740eaef8e945" },
+        "injection": "system_prompt"
+      }
+    },
+    {
+      "type": "static_context",
+      "id": "stack-description",
+      "spec": {
+        "name": "AGENTS.md — stack and layout description",
+        "content": { "content_hash": "sha256:cdffb96cad1d7ab53f6bf6f07d3939f3e26391c8302d54ee772e73adb01ed675" },
+        "injection": "system_prompt"
+      }
+    }
+  ]
+}

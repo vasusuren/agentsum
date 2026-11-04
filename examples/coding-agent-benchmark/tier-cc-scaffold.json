@@ -1,0 +1,80 @@
+{
+  "result_format": "amf-tier/0.1",
+  "tier": 3,
+  "tier_name": "Risk-scope change",
+  "policy": {
+    "id": "amf-default",
+    "version": "0.1.0"
+  },
+  "root_a": "sha256:5d7ef9b57368db62852ff79651362556250c0f3866cdc17bce12a15c039169e1",
+  "root_b": "sha256:e44d4bf394aaae8c61caf969b7a9a8df0e8702ccbff1381419d3129ccbefd4ba",
+  "reasons": [
+    {
+      "tier": 3,
+      "rule": "autonomy-loosened",
+      "facet": "autonomy_policy.weakened",
+      "path": "autonomy_policy:benchmark",
+      "component_type": "autonomy_policy",
+      "component_id": "benchmark",
+      "fields": [
+        "spec.max_autonomous_steps"
+      ],
+      "detail": "max_autonomous_steps 1 -> 5",
+      "rule_description": "Autonomy policy loosened, removed or changed in an undetermined direction"
+    },
+    {
+      "tier": 2,
+      "rule": "orchestration-pattern",
+      "facet": "orchestration.pattern_changed",
+      "path": "orchestration:primary",
+      "component_type": "orchestration",
+      "component_id": "primary",
+      "fields": [
+        "spec.pattern"
+      ],
+      "detail": "pattern: single_loop -> workflow",
+      "rule_description": "Agent pattern changed"
+    },
+    {
+      "tier": 1,
+      "rule": "orchestration-logic",
+      "facet": "orchestration.limits.escalated",
+      "path": "orchestration:primary",
+      "component_type": "orchestration",
+      "component_id": "primary",
+      "fields": [
+        "spec.limits.max_iterations"
+      ],
+      "detail": "max_iterations 1 -> 5",
+      "rule_description": "Control logic revision or loop limits changed within the same pattern"
+    },
+    {
+      "tier": 1,
+      "rule": "orchestration-logic",
+      "facet": "orchestration.logic_changed",
+      "path": "orchestration:primary",
+      "component_type": "orchestration",
+      "component_id": "primary",
+      "fields": [
+        "spec.logic"
+      ],
+      "detail": "logic: anthropic/claude-code@2026-10 -> benchmark/relay-race-harness@v1",
+      "rule_description": "Control logic revision or loop limits changed within the same pattern"
+    },
+    {
+      "tier": 0,
+      "rule": "metadata-only",
+      "facet": "metadata.changed",
+      "path": "metadata",
+      "component_type": "metadata",
+      "component_id": "metadata",
+      "fields": [
+        "metadata.description",
+        "metadata.name",
+        "metadata.version_label"
+      ],
+      "detail": "metadata.description: CC as deployed in the CC-vs-Pi benchmark (single-shot variant, GF and BF-standard tasks). System prompt content-redacted; tool privileges fully visible. -> CC with relay-race scaffold (BF-C7r and BF-C7s tasks). Identical to cc.json except orchestration: 5 iterations × 300 s window.; metadata.name: Claude Code (CC) — coding-agent benchmark -> Claude Code (CC) — relay-race variant; metadata.version_label: 1.0.0 -> 1.0.0-relay",
+      "rule_description": "Metadata never affects behaviour"
+    }
+  ]
+}

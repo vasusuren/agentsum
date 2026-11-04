@@ -1,0 +1,275 @@
+{
+  "diff_format": "amf-diff/0.1",
+  "root_a": "sha256:5d7ef9b57368db62852ff79651362556250c0f3866cdc17bce12a15c039169e1",
+  "root_b": "sha256:3cdcdef7908a427a9c2b8741ddd59849b7c1365169675610d12080a6635df89a",
+  "identical_root": false,
+  "changes": [
+    {
+      "path": "metadata",
+      "component_type": "metadata",
+      "component_id": "metadata",
+      "change": "modified",
+      "opaque": false,
+      "fields": [
+        {
+          "field": "metadata.description",
+          "op": "changed",
+          "before": "CC as deployed in the CC-vs-Pi benchmark (single-shot variant, GF and BF-standard tasks). System prompt content-redacted; tool privileges fully visible.",
+          "after": "Pi as deployed in the CC-vs-Pi benchmark (single-shot, bedrock-eu route). Conditionals-based architecture; <1,000-token system prompt."
+        },
+        {
+          "field": "metadata.name",
+          "op": "changed",
+          "before": "Claude Code (CC) — coding-agent benchmark",
+          "after": "Pi — coding-agent benchmark"
+        }
+      ],
+      "facets": [
+        {
+          "facet": "metadata.changed",
+          "fields": [
+            "metadata.description",
+            "metadata.name"
+          ],
+          "detail": "metadata.description: CC as deployed in the CC-vs-Pi benchmark (single-shot variant, GF and BF-standard tasks). System prompt content-redacted; tool privileges fully visible. -> Pi as deployed in the CC-vs-Pi benchmark (single-shot, bedrock-eu route). Conditionals-based architecture; <1,000-token system prompt.; metadata.name: Claude Code (CC) — coding-agent benchmark -> Pi — coding-agent benchmark"
+        }
+      ]
+    },
+    {
+      "path": "orchestration:primary",
+      "component_type": "orchestration",
+      "component_id": "primary",
+      "change": "modified",
+      "opaque": false,
+      "before_hash": "sha256:49d0396f942ae870ceccc3198d7abdf787543b7f63d7437a0548c8cf1f36ee4e",
+      "after_hash": "sha256:4acf7cee11847ac3f827d26ad20fca5f4f9ffc2e8396b8b080d8c72a9b3a0227",
+      "fields": [
+        {
+          "field": "spec.logic",
+          "op": "changed",
+          "before": {
+            "declared_ref": "anthropic/claude-code@2026-10"
+          },
+          "after": {
+            "declared_ref": "vadium-dev/pi@2026-10"
+          }
+        }
+      ],
+      "facets": [
+        {
+          "facet": "orchestration.logic_changed",
+          "fields": [
+            "spec.logic"
+          ],
+          "detail": "logic: anthropic/claude-code@2026-10 -> vadium-dev/pi@2026-10"
+        }
+      ]
+    },
+    {
+      "path": "prompt:system",
+      "component_type": "prompt",
+      "component_id": "system",
+      "change": "modified",
+      "opaque": false,
+      "before_hash": "sha256:85b1c3d308ea1f8e5c2d83fc20fd37c3441142b43f1906e6171ad40f9af7cac8",
+      "after_hash": "sha256:406fa76bc9dcdf5793e679e350d0d95735c579eb5c62c01e48096e7976a0d735",
+      "fields": [
+        {
+          "field": "spec.template",
+          "op": "changed",
+          "before": {
+            "content_hash": "sha256:0000000000000000000000000000000000000000000000000000000000cc0000"
+          },
+          "after": {
+            "declared_ref": "vadium-dev/pi@2026-10"
+          }
+        }
+      ],
+      "facets": [
+        {
+          "facet": "prompt.template_changed",
+          "fields": [
+            "spec.template"
+          ],
+          "detail": "template: sha256:000000000000… -> vadium-dev/pi@2026-10"
+        }
+      ]
+    },
+    {
+      "path": "tool:agent",
+      "component_type": "tool",
+      "component_id": "agent",
+      "change": "removed",
+      "opaque": false,
+      "before_hash": "sha256:638ffaa3463319885ac16eded2449912cfcf83fd2ccfb4a85640ee4c9537fa96",
+      "fields": [],
+      "facets": [
+        {
+          "facet": "tool.removed",
+          "fields": [],
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "tool:bash",
+      "component_type": "tool",
+      "component_id": "bash",
+      "change": "removed",
+      "opaque": false,
+      "before_hash": "sha256:4827906a10ec775f4925f9dc41838376929805b132db83d5bec39b72f292ac6e",
+      "fields": [],
+      "facets": [
+        {
+          "facet": "tool.removed",
+          "fields": [],
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "tool:edit",
+      "component_type": "tool",
+      "component_id": "edit",
+      "change": "removed",
+      "opaque": false,
+      "before_hash": "sha256:147ca352f690a704925eb5208022cc65aa932f15213b7f6470cf9f3369de5086",
+      "fields": [],
+      "facets": [
+        {
+          "facet": "tool.removed",
+          "fields": [],
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "tool:glob",
+      "component_type": "tool",
+      "component_id": "glob",
+      "change": "removed",
+      "opaque": false,
+      "before_hash": "sha256:2a755356228de06847fe71762bfc78dd675b624a3f36d7d24700f19e57c4d1c5",
+      "fields": [],
+      "facets": [
+        {
+          "facet": "tool.removed",
+          "fields": [],
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "tool:grep",
+      "component_type": "tool",
+      "component_id": "grep",
+      "change": "removed",
+      "opaque": false,
+      "before_hash": "sha256:de1ef8fa051bb1f0ff260a90447bf4d253c3563fb0cd961b1c75523f1c4d9c20",
+      "fields": [],
+      "facets": [
+        {
+          "facet": "tool.removed",
+          "fields": [],
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "tool:read",
+      "component_type": "tool",
+      "component_id": "read",
+      "change": "removed",
+      "opaque": false,
+      "before_hash": "sha256:126c2426dd2c345d4b0d950b77ce0f2fecba5adba3a6646fe9a2f3e52f2521e6",
+      "fields": [],
+      "facets": [
+        {
+          "facet": "tool.removed",
+          "fields": [],
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "tool:read-file",
+      "component_type": "tool",
+      "component_id": "read-file",
+      "change": "added",
+      "opaque": false,
+      "after_hash": "sha256:7a768d4bcdd78bb051de24fbce25e2bca1a9d233c288b275fe7058f85648fc0b",
+      "fields": [],
+      "facets": [
+        {
+          "facet": "tool.added",
+          "fields": [],
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "tool:run-command",
+      "component_type": "tool",
+      "component_id": "run-command",
+      "change": "added",
+      "opaque": false,
+      "after_hash": "sha256:f83335314c6d012d5f42273344f641a61420e6f32e728f117c127340623e2c6a",
+      "fields": [],
+      "facets": [
+        {
+          "facet": "tool.added",
+          "fields": [],
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "tool:search-files",
+      "component_type": "tool",
+      "component_id": "search-files",
+      "change": "added",
+      "opaque": false,
+      "after_hash": "sha256:2e818dea015dc5a44a6d3ae1961de18396cd10112bc3765bf69b95db752b4bcb",
+      "fields": [],
+      "facets": [
+        {
+          "facet": "tool.added",
+          "fields": [],
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "tool:write",
+      "component_type": "tool",
+      "component_id": "write",
+      "change": "removed",
+      "opaque": false,
+      "before_hash": "sha256:a3a4edc43db7eb9f968aecd52e95b630b3c926180861200e10bd29bb0162a5b9",
+      "fields": [],
+      "facets": [
+        {
+          "facet": "tool.removed",
+          "fields": [],
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "path": "tool:write-file",
+      "component_type": "tool",
+      "component_id": "write-file",
+      "change": "added",
+      "opaque": false,
+      "after_hash": "sha256:9bfbeddb9c304ac2188c4910b90d4020577884868515af3452a8429f2ceea92f",
+      "fields": [],
+      "facets": [
+        {
+          "facet": "tool.added",
+          "fields": [],
+          "detail": ""
+        }
+      ]
+    }
+  ]
+}

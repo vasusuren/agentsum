@@ -1,0 +1,79 @@
+{
+  "diff_format": "amf-diff/0.1",
+  "root_a": "sha256:3cdcdef7908a427a9c2b8741ddd59849b7c1365169675610d12080a6635df89a",
+  "root_b": "sha256:2ac9a85a28515dc5c984602946d57607ddc15d66ad5803c0fed718033fe22571",
+  "identical_root": false,
+  "changes": [
+    {
+      "path": "metadata",
+      "component_type": "metadata",
+      "component_id": "metadata",
+      "change": "modified",
+      "opaque": false,
+      "fields": [
+        {
+          "field": "metadata.created_at",
+          "op": "changed",
+          "before": "2026-10-13T00:00:00Z",
+          "after": "2026-10-14T00:00:00Z"
+        },
+        {
+          "field": "metadata.description",
+          "op": "changed",
+          "before": "Pi as deployed in the CC-vs-Pi benchmark (single-shot, bedrock-eu route). Conditionals-based architecture; <1,000-token system prompt.",
+          "after": "Pi with bedrock-eu-or-chatin-unknown route (Oct 14–15 trials and all relay trials). Identical to pi.json except model endpoint."
+        },
+        {
+          "field": "metadata.name",
+          "op": "changed",
+          "before": "Pi — coding-agent benchmark",
+          "after": "Pi — alternate-route variant"
+        },
+        {
+          "field": "metadata.version_label",
+          "op": "changed",
+          "before": "1.0.0",
+          "after": "1.0.0-alt-route"
+        }
+      ],
+      "facets": [
+        {
+          "facet": "metadata.changed",
+          "fields": [
+            "metadata.created_at",
+            "metadata.description",
+            "metadata.name",
+            "metadata.version_label"
+          ],
+          "detail": "metadata.created_at: 2026-10-13T00:00:00Z -> 2026-10-14T00:00:00Z; metadata.description: Pi as deployed in the CC-vs-Pi benchmark (single-shot, bedrock-eu route). Conditionals-based architecture; <1,000-token system prompt. -> Pi with bedrock-eu-or-chatin-unknown route (Oct 14–15 trials and all relay trials). Identical to pi.json except model endpoint.; metadata.name: Pi — coding-agent benchmark -> Pi — alternate-route variant; metadata.version_label: 1.0.0 -> 1.0.0-alt-route"
+        }
+      ]
+    },
+    {
+      "path": "model:primary",
+      "component_type": "model",
+      "component_id": "primary",
+      "change": "modified",
+      "opaque": false,
+      "before_hash": "sha256:5dfb49ba95bde7d3774971a6be03a06fd5b197dce790055cdaa45ef92a787735",
+      "after_hash": "sha256:692a752bdee75a0c948418e632ebaa937e0dbabf72a1784cf7cf5e61ddecb770",
+      "fields": [
+        {
+          "field": "spec.endpoint.region",
+          "op": "changed",
+          "before": "bedrock-eu",
+          "after": "bedrock-eu-or-chatin-unknown"
+        }
+      ],
+      "facets": [
+        {
+          "facet": "model.endpoint_changed",
+          "fields": [
+            "spec.endpoint.region"
+          ],
+          "detail": "endpoint.region: bedrock-eu -> bedrock-eu-or-chatin-unknown"
+        }
+      ]
+    }
+  ]
+}

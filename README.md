@@ -28,6 +28,7 @@ Manifests can be shared **without leaking content**: prompts, schemas or whole c
 | [`policies/default.json`](policies/default.json) | Default change-tier policy; [`strict-example.json`](policies/strict-example.json) shows an organization-specific one |
 | [`agent_manifest/`](agent_manifest/) | Python reference library and `amf` CLI |
 | [`examples/`](examples/) | Three framework-neutral agents, each with `v1`, `v2`, expected `diff.json` and `tier.json` |
+| [`examples/coding-agent-benchmark/`](examples/coding-agent-benchmark/) | Worked exercise: two coding agents from a benchmark study, with three diffs covering Tiers 1, 2 and 3 |
 | [`test-vectors/vectors.json`](test-vectors/vectors.json) | Golden vectors for other implementations |
 | [`PRIOR_ART.md`](PRIOR_ART.md) | How this relates to OTel GenAI, CycloneDX, SPDX, MCP, AIUC-1, ISO 42001, EU AI Act, Sigstore/in-toto, OWASP, A2A, … |
 | [`DECISIONS.md`](DECISIONS.md) | Design decisions and open questions |

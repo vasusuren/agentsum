@@ -1,0 +1,42 @@
+{
+  "result_format": "amf-tier/0.1",
+  "tier": 1,
+  "tier_name": "Bounded change",
+  "policy": {
+    "id": "amf-default",
+    "version": "0.1.0"
+  },
+  "root_a": "sha256:3cdcdef7908a427a9c2b8741ddd59849b7c1365169675610d12080a6635df89a",
+  "root_b": "sha256:2ac9a85a28515dc5c984602946d57607ddc15d66ad5803c0fed718033fe22571",
+  "reasons": [
+    {
+      "tier": 1,
+      "rule": "model-parameters",
+      "facet": "model.endpoint_changed",
+      "path": "model:primary",
+      "component_type": "model",
+      "component_id": "primary",
+      "fields": [
+        "spec.endpoint.region"
+      ],
+      "detail": "endpoint.region: bedrock-eu -> bedrock-eu-or-chatin-unknown",
+      "rule_description": "Inference parameters or endpoint/region changed"
+    },
+    {
+      "tier": 0,
+      "rule": "metadata-only",
+      "facet": "metadata.changed",
+      "path": "metadata",
+      "component_type": "metadata",
+      "component_id": "metadata",
+      "fields": [
+        "metadata.created_at",
+        "metadata.description",
+        "metadata.name",
+        "metadata.version_label"
+      ],
+      "detail": "metadata.created_at: 2026-10-13T00:00:00Z -> 2026-10-14T00:00:00Z; metadata.description: Pi as deployed in the CC-vs-Pi benchmark (single-shot, bedrock-eu route). Conditionals-based architecture; <1,000-token system prompt. -> Pi with bedrock-eu-or-chatin-unknown route (Oct 14–15 trials and all relay trials). Identical to pi.json except model endpoint.; metadata.name: Pi — coding-agent benchmark -> Pi — alternate-route variant; metadata.version_label: 1.0.0 -> 1.0.0-alt-route",
+      "rule_description": "Metadata never affects behaviour"
+    }
+  ]
+}

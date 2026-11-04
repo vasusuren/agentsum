@@ -15,6 +15,15 @@ sys.path.insert(0, str(ROOT))
 
 import agent_manifest as am  # noqa: E402
 
+# Examples whose manifests are not named v1/v2: name -> [(a, b, output suffix)]
+PAIRS = {
+    "coding-agent-benchmark": [
+        ("cc", "pi", "cc-pi"),
+        ("cc", "cc-relay", "cc-scaffold"),
+        ("pi", "pi-route", "pi-route"),
+    ]
+}
+
 # Components published hash-only in the "public" variants of an example.
 PUBLIC_REDACTIONS = {"customer-support": ["tool:issue-refund"]}
 
@@ -25,6 +34,16 @@ def write(path: Path, obj) -> None:
 
 def main() -> None:
     for ex in sorted(p for p in (ROOT / "examples").iterdir() if p.is_dir()):
+        if ex.name in PAIRS:
+            for x, y, suffix in PAIRS[ex.name]:
+                a, b = am.load_manifest(ex / f"{x}.json"), am.load_manifest(ex / f"{y}.json")
+                am.validate(a)
+                am.validate(b)
+                d = am.diff(a, b)
+                write(ex / f"diff-{suffix}.json", d.to_dict())
+                write(ex / f"tier-{suffix}.json", am.classify(d).to_dict())
+                print(f"{ex.name} {suffix}: tier {am.classify(d).tier}")
+            continue
         a, b = am.load_manifest(ex / "v1.json"), am.load_manifest(ex / "v2.json")
         am.validate(a)
         am.validate(b)

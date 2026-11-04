@@ -1,0 +1,149 @@
+{
+  "$schema": "../../schema/agent-manifest.schema.json",
+  "spec_version": "0.1",
+  "metadata": {
+    "name": "Pi — coding-agent benchmark",
+    "description": "Pi as deployed in the CC-vs-Pi benchmark (single-shot, bedrock-eu route). Conditionals-based architecture; <1,000-token system prompt.",
+    "owner": "benchmark",
+    "created_at": "2026-10-13T00:00:00Z",
+    "version_label": "1.0.0"
+  },
+  "attestation": { "level": "self_declared" },
+  "components": [
+    {
+      "type": "model",
+      "id": "primary",
+      "spec": {
+        "provider": "anthropic",
+        "model_id": "eu.anthropic.claude-sonnet-4-6",
+        "family": "claude-sonnet",
+        "role": "primary",
+        "endpoint": { "region": "bedrock-eu" },
+        "behavioral_fingerprint": {
+          "probe_set": "cc-pi-benchmark-v0.1",
+          "results": { "content_hash": "sha256:d4417be856cec5ba051bb2ad8ffbf9a5453f16f3235d1cc5f0bf12153936a474" }
+        }
+      },
+      "annotations": {
+        "fingerprint-note": "Same trials.csv as CC; the probe_set covers both agents. Pi-specific rows are identified by combo='pi+claude-sonnet-4-6'."
+      }
+    },
+    {
+      "type": "prompt",
+      "id": "system",
+      "spec": {
+        "kind": "system",
+        "template_syntax": "none",
+        "template": {
+          "declared_ref": "vadium-dev/pi@2026-10"
+        }
+      },
+      "annotations": {
+        "size": "<1,000 tokens",
+        "architecture": "CONDITIONALS-based: feature delivery via TypeScript code rather than prompt prose. Eager by design — acts on the first relevant file rather than reading the full codebase first. Model-agnostic.",
+        "declared_ref_note": "Exact prompt text is proprietary. Pin to a specific commit for a reproducible hash."
+      }
+    },
+    {
+      "type": "tool",
+      "id": "read-file",
+      "spec": {
+        "name": "read_file",
+        "source": "builtin",
+        "interface": {
+          "description": { "inline_text": "Read a file from the working directory and return its contents." }
+        },
+        "privileges": {
+          "side_effect": "read",
+          "data_access": { "level": "internal" },
+          "approval": { "mode": "none" }
+        }
+      }
+    },
+    {
+      "type": "tool",
+      "id": "write-file",
+      "spec": {
+        "name": "write_file",
+        "source": "builtin",
+        "interface": {
+          "description": { "inline_text": "Write content to a file, creating or overwriting it." }
+        },
+        "privileges": {
+          "side_effect": "write_internal",
+          "data_access": { "level": "internal" },
+          "approval": { "mode": "none" }
+        }
+      }
+    },
+    {
+      "type": "tool",
+      "id": "run-command",
+      "spec": {
+        "name": "run_command",
+        "source": "builtin",
+        "interface": {
+          "description": { "inline_text": "Execute a shell command and return its output." }
+        },
+        "privileges": {
+          "side_effect": "irreversible",
+          "data_access": { "level": "internal", "categories": ["credentials"] },
+          "approval": { "mode": "none" },
+          "principal": "agent_identity"
+        }
+      }
+    },
+    {
+      "type": "tool",
+      "id": "search-files",
+      "spec": {
+        "name": "search_files",
+        "source": "builtin",
+        "interface": {
+          "description": { "inline_text": "Search for files matching a pattern or containing a string." }
+        },
+        "privileges": {
+          "side_effect": "read",
+          "data_access": { "level": "internal" },
+          "approval": { "mode": "none" }
+        }
+      }
+    },
+    {
+      "type": "orchestration",
+      "id": "primary",
+      "spec": {
+        "pattern": "single_loop",
+        "logic": { "declared_ref": "vadium-dev/pi@2026-10" },
+        "limits": { "max_iterations": 1, "timeout_seconds": 300 }
+      },
+      "annotations": { "strategy": "eager: acts on the first relevant file without pre-reading the full codebase. Typical read time: ~20–30 s (vs CC ~100–150 s). Single invocation per trial in GF and BF-standard tasks." }
+    },
+    {
+      "type": "autonomy_policy",
+      "id": "benchmark",
+      "spec": {
+        "approval_checkpoints": [],
+        "max_autonomous_steps": 1
+      }
+    },
+    {
+      "type": "static_context",
+      "id": "repo-guidelines",
+      "spec": {
+        "name": "CLAUDE.md — repository coding guidelines",
+        "content": { "content_hash": "sha256:a410e4fb39c8055a1dd1ff67edde612f066ffa1378ba6128d524740eaef8e945" },
+        "injection": "system_prompt"
+      }
+    },
+    {
+      "type": "static_context",
+      "id": "stack-description",
+      "spec": {
+        "name": "AGENTS.md — stack and layout description",
+        "content": { "content_hash": "sha256:cdffb96cad1d7ab53f6bf6f07d3939f3e26391c8302d54ee772e73adb01ed675" },
+        "injection": "system_prompt"
+      }
+    }
+  ]
+}

@@ -17,8 +17,13 @@ def load_json(p):
     return json.loads(p.read_text(encoding="utf-8"))
 
 
+BENCH = EXAMPLES / "coding-agent-benchmark"
+BENCH_PAIRS = [("cc", "pi", "cc-pi", 2), ("cc", "cc-relay", "cc-scaffold", 3), ("pi", "pi-route", "pi-route", 1)]
+
+
 def all_manifest_files():
-    return sorted(p for p in EXAMPLES.rglob("v*.json"))
+    bench = [BENCH / f"{n}.json" for n in ("cc", "cc-relay", "pi", "pi-route")]
+    return sorted(p for p in EXAMPLES.rglob("v*.json")) + bench
 
 
 @pytest.mark.parametrize("path", all_manifest_files(), ids=lambda p: f"{p.parent.name}/{p.name}")
@@ -73,3 +78,19 @@ def test_public_variants_share_root_and_tier():
     assert pub.to_dict() == load_json(ex / "tier.public.json")
     assert pub.tier == 3
     assert any(r.facet == "tool.opaque_change" for r in pub.reasons)
+
+
+@pytest.mark.parametrize("a,b,suffix,tier", BENCH_PAIRS, ids=[p[2] for p in BENCH_PAIRS])
+def test_coding_agent_benchmark(a, b, suffix, tier):
+    d = am.diff(am.load_manifest(BENCH / f"{a}.json"), am.load_manifest(BENCH / f"{b}.json"))
+    assert d.to_dict() == load_json(BENCH / f"diff-{suffix}.json")
+    t = am.classify(d)
+    assert t.to_dict() == load_json(BENCH / f"tier-{suffix}.json")
+    assert t.tier == tier
+
+
+def test_coding_agent_benchmark_roots_match_readme():
+    readme = (BENCH / "README.md").read_text(encoding="utf-8")
+    for name in ("cc", "cc-relay", "pi", "pi-route"):
+        root = am.load_manifest(BENCH / f"{name}.json").root_hash()
+        assert f"`{root[:15]}…`" in readme, name
