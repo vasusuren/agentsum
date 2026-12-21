@@ -1,6 +1,6 @@
 # AgentSum — Specification v0.1
 
-**Status:** Draft for review, 2026-11-03. Working title, see [DECISIONS.md](DECISIONS.md) Q-01.
+**Status:** Draft for review, 2026-11-03.
 **Editor:** Vasudevan Surendran
 **License:** CC-BY-4.0, proposed (Q-02)
 **Machine-readable artifacts:** [`schema/agent-manifest.schema.json`](schema/agent-manifest.schema.json), [`schema/change-policy.schema.json`](schema/change-policy.schema.json), [`policies/default.json`](policies/default.json), [`test-vectors/vectors.json`](test-vectors/vectors.json)

@@ -1,6 +1,6 @@
 # AgentSum
 
-*A vendor-neutral fingerprint for AI agents. Working title, see [DECISIONS.md](DECISIONS.md) Q-01.*
+*A vendor-neutral fingerprint for AI agents.*
 
 An agent is a composite: models, prompts, tools with privileges, retrieval, memory, guardrails, orchestration, autonomy rules, sub-agents. Any of these can change independently, and often weekly. Today there is no standard way to answer:
 
