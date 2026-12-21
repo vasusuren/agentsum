@@ -154,4 +154,9 @@ The reference library makes no network calls and collects no telemetry. Its depe
 
 ## License
 
-Proposed: code under Apache-2.0, specification text under CC-BY-4.0 (pending confirmation, DECISIONS.md Q-02).
+Copyright 2026 Vasudevan Surendran.
+
+- **Code and machine-readable files** (the `agentsum` library, JSON Schemas, policies, examples, test vectors, scripts, tests): [Apache-2.0](LICENSE).
+- **Specification and prose** ([SPEC.md](SPEC.md), [PRIOR_ART.md](PRIOR_ART.md), [DECISIONS.md](DECISIONS.md)): [CC-BY-4.0](LICENSE-SPEC).
+
+The schemas, default policy and test vectors are under Apache-2.0 so that other implementations can embed them directly.

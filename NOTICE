@@ -1,0 +1,9 @@
+AgentSum
+Copyright 2026 Vasudevan Surendran
+
+Licensing:
+- Code, JSON Schemas, policies, examples, test vectors, scripts and tests are
+  licensed under the Apache License, Version 2.0 (see LICENSE).
+- The specification and accompanying prose (SPEC.md, PRIOR_ART.md,
+  DECISIONS.md) are licensed under the Creative Commons Attribution 4.0
+  International License (CC-BY-4.0; see LICENSE-SPEC).
