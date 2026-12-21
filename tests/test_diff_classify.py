@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-import agent_manifest as am
+import agentsum as am
 
 from conftest import ROOT, comp
 

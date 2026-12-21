@@ -50,7 +50,7 @@ class TierResult:
 
     def to_dict(self) -> dict[str, Any]:
         return {
-            "result_format": "amf-tier/0.1",
+            "result_format": "agentsum-tier/0.1",
             "tier": self.tier,
             "tier_name": self.tier_name,
             "policy": {"id": self.policy_id, "version": self.policy_version},

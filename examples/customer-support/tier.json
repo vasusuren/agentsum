@@ -1,13 +1,13 @@
 {
-  "result_format": "amf-tier/0.1",
+  "result_format": "agentsum-tier/0.1",
   "tier": 3,
   "tier_name": "Risk-scope change",
   "policy": {
-    "id": "amf-default",
+    "id": "agentsum-default",
     "version": "0.1.0"
   },
-  "root_a": "sha256:a7818d6c7b57dc991414d87b33b14fc79178abac0b8106ec0aefe88936cfe33a",
-  "root_b": "sha256:3bcf7c808332b3c1f1bc3bbea66ae37213a3e2efd2b8619059de098af1a5986f",
+  "root_a": "sha256:77eaf5ccce3439e020f87d1c9ce60c59d9e77c7dde55a3226949cc97f6deafbe",
+  "root_b": "sha256:47e55025b0c196e83d6bed018c4b717c28bce096a979c6c81f09d433517e1ed2",
   "reasons": [
     {
       "tier": 3,

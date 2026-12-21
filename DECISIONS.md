@@ -10,7 +10,7 @@ Each entry has a status:
 
 | # | Question | Working choice in this draft | What is needed |
 |---|---|---|---|
-| Q-01 | **Spec name** | "Agent Manifest Format (AMF)", working title. CLI `amf`, package `agent_manifest`. | The name collides with **agent-manifest.org "Agent Manifest" v1.0** (CC-BY-4.0, Zenodo DOI, different scope). Candidates checked with no collision found: **AgentSum** (checksum for agents; matches this repo's name), *Agent Composition Fingerprint (ACF)*. Several other "agent spec/manifest" names are taken (Oracle Agent Spec, AgentSpec paper, AAIF, IntentWeb AgentManifest, ABOM). Recommendation: AgentSum, keeping "agent manifest" as the generic noun for the document. Renaming touches the title, the schema `$id` URNs, the CLI name and the package name. |
+| Q-01 | **Spec name** | **Decided (2026-12-21): AgentSum.** Package and CLI `agentsum`; hash scheme `agentsum-1`; schema URNs `urn:agentsum:…`; result formats `agentsum-diff/0.1`, `agentsum-tier/0.1`; default policy id `agentsum-default`; salt extension `agentsum.salt`. "Agent manifest" stays as the generic noun for the document, so schema file names and the proposed `gen_ai.agent.manifest.*` telemetry attributes are unchanged. | Avoids the collision with agent-manifest.org "Agent Manifest" v1.0. Renamed before first publication so no legacy `amf` identifiers survive. Changing the hash-scheme tag changes every root hash; all examples and golden vectors were regenerated. |
 | Q-02 | **License** | Apache-2.0 for code (in `pyproject.toml`), CC-BY-4.0 for the spec text (stated in SPEC.md). LICENSE files are not yet added. | Confirm, then add `LICENSE` (Apache-2.0) and `LICENSE-spec` (CC-BY-4.0). |
 | Q-03 | **Prompt whitespace normalization** | Strict: only BOM, line endings and NFC are normalized (D-05). Whitespace-only edits are *detected* (`prompt.template_whitespace_changed`) when content is visible, and the default policy keeps them at Tier 1. | Confirm strict hashing. Alternatives: (a) also strip trailing whitespace per line; (b) default whitespace-only changes to Tier 0. |
 | Q-04 | **Tool privilege granularity** | Per tool. Tools whose operations differ materially SHOULD be split into separate tool components (SPEC §4.3). | Decide whether v0.2 adds optional per-operation privileges (`privileges.operations[]`), e.g. for multi-action APIs and MCP servers. Splitting works today, but mirrors the API less faithfully. |
@@ -36,10 +36,10 @@ Research found no standard that covers per-component hashing, a Merkle root, dir
 JCS is the only standardized canonical JSON and is already used by A2A agent-card signing. The reference library implements it (≈150 lines) instead of depending on the `rfc8785` package, whose maintenance activity is low. Number serialization was cross-checked against Node.js `JSON.stringify` on 30,000 values, including random bit patterns, plus all RFC 8785 examples.
 
 **D-03: SHA-256 with an algorithm prefix and a `hash_scheme` identifier (Decided).**
-`sha256:<hex>` everywhere. The tree construction is versioned as `amf-1`. The scheme identifier is committed into the root and the domain tags, so a future scheme can never yield colliding roots.
+`sha256:<hex>` everywhere. The tree construction is versioned as `agentsum-1`. The scheme identifier is committed into the root and the domain tags, so a future scheme can never yield colliding roots.
 
 **D-04: Three-level Merkle tree (leaf → type group → root) with domain tags (Decided).**
-Domain tags are `amf-1/leaf\0`, `amf-1/group\0` and `amf-1/root\0`. The leaf body includes `type` and `id`. The type-group level costs nothing and allows commitments like "all tools" without the rest. Node bodies are JCS objects rather than concatenated bytes, so they are unambiguous and easy to reproduce in any language.
+Domain tags are `agentsum-1/leaf\0`, `agentsum-1/group\0` and `agentsum-1/root\0`. The leaf body includes `type` and `id`. The type-group level costs nothing and allows commitments like "all tools" without the rest. Node bodies are JCS objects rather than concatenated bytes, so they are unambiguous and easy to reproduce in any language.
 *Alternative considered:* a binary Merkle tree over all leaves. Rejected: logarithmic inclusion proofs are not needed at agent scale (tens to hundreds of components), and a two-level structure is easier to explain and reimplement.
 
 **D-05: Prompt text: normalize BOM, line endings and NFC only (Provisional, see Q-03).**
@@ -99,11 +99,11 @@ The brief fixes the main examples; these finer calls are mine and are easy to ch
 **D-20: Sub-agent cycles via declared `back_reference` (Decided).**
 Hash links cannot form cycles. Back edges are expressed as declared identifiers of an ancestor. Shared sub-agents simply reuse the same root hash.
 
-**D-21: Salt for low-entropy hash-only components via the `amf.salt` extension (Decided).**
+**D-21: Salt for low-entropy hash-only components via the `agentsum.salt` extension (Decided).**
 A hash-only tool spec can be brute-forced from its small enum space. A salt in `extensions` uses the existing hashing rules, with no special case. It must stay stable across versions to avoid spurious diffs.
 
 **D-22: `classify` exit code (Decided).**
-`amf classify` exits 0 by default. `--fail-at N` exits 3 when the tier is ≥ N, for CI gates. A tier-as-exit-code default would turn every Tier-1 change into a "failure".
+`agentsum classify` exits 0 by default. `--fail-at N` exits 3 when the tier is ≥ N, for CI gates. A tier-as-exit-code default would turn every Tier-1 change into a "failure".
 
 **D-23: Schemas are strict (`additionalProperties: false`) inside core specs (Decided).**
 Strict schemas catch typos such as `temprature`, which would otherwise silently change hashes. Vendor fields go in `extensions`. Model `parameters`, retrieval `parameters` and `chunking`, and `metadata` stay open, because they vary by provider or organization.

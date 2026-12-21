@@ -23,9 +23,9 @@ class ValidationError(ValueError):
 
 
 def _data_file(*parts: str) -> Any:
-    """Load a JSON file shipped in the wheel (agent_manifest/_data) or the repo root."""
+    """Load a JSON file shipped in the wheel (agentsum/_data) or the repo root."""
     try:
-        res = resources.files("agent_manifest").joinpath("_data", *parts)
+        res = resources.files("agentsum").joinpath("_data", *parts)
         if res.is_file():
             return json.loads(res.read_text(encoding="utf-8"))
     except (FileNotFoundError, ModuleNotFoundError):  # pragma: no cover

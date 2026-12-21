@@ -1,9 +1,9 @@
 {
   "$schema": "../schema/change-policy.schema.json",
   "policy_version": "0.1",
-  "id": "amf-default",
+  "id": "agentsum-default",
   "version": "0.1.0",
-  "description": "Default change-tier policy shipped with the Agent Manifest spec v0.1. A starting point; organisations SHOULD review and adapt it.",
+  "description": "Default change-tier policy shipped with the AgentSum spec v0.1. A starting point; organisations SHOULD review and adapt it.",
   "tiers": [
     {
       "level": 0,

@@ -1,4 +1,4 @@
-# Agent Manifest Format (AMF) — Specification v0.1
+# AgentSum — Specification v0.1
 
 **Status:** Draft for review, 2026-11-03. Working title, see [DECISIONS.md](DECISIONS.md) Q-01.
 **Editor:** Vasudevan Surendran
@@ -317,9 +317,9 @@ See §2. Restated normatively: **metadata MUST NOT affect the root hash, any gro
 ### 5.1 Overview
 
 ```
-leaf_hash  = H( "amf-1/leaf\0"  || JCS(leaf_body) )
-group_hash = H( "amf-1/group\0" || JCS({"type": T, "leaves": [{"id", "hash"} … sorted by id]}) )
-root_hash  = H( "amf-1/root\0"  || JCS({"hash_scheme": "amf-1", "groups": [{"type", "hash"} … sorted by type]}) )
+leaf_hash  = H( "agentsum-1/leaf\0"  || JCS(leaf_body) )
+group_hash = H( "agentsum-1/group\0" || JCS({"type": T, "leaves": [{"id", "hash"} … sorted by id]}) )
+root_hash  = H( "agentsum-1/root\0"  || JCS({"hash_scheme": "agentsum-1", "groups": [{"type", "hash"} … sorted by type]}) )
 ```
 
 `H(x)` is SHA-256, rendered as `sha256:` followed by 64 lowercase hex digits. `JCS` is the JSON Canonicalization Scheme [RFC 8785], UTF-8 encoded. `\0` is a single 0x00 byte. The domain tags are ASCII.
@@ -375,7 +375,7 @@ Domain separation: the three tags ensure that a leaf can never be confused with 
 
 ### 5.6 Algorithm agility
 
-Every hash string carries an algorithm prefix (`sha256:`). The tree construction is identified by `hash_scheme` (`amf-1`), which is committed into the root and into the domain tags. Any future change to canonicalization rules, tags or hash algorithm MUST use a new `hash_scheme` identifier. Implementations MUST reject hash strings with an unknown algorithm prefix.
+Every hash string carries an algorithm prefix (`sha256:`). The tree construction is identified by `hash_scheme` (`agentsum-1`), which is committed into the root and into the domain tags. Any future change to canonicalization rules, tags or hash algorithm MUST use a new `hash_scheme` identifier. Implementations MUST reject hash strings with an unknown algorithm prefix.
 
 ### 5.7 Golden test vectors
 
@@ -398,7 +398,7 @@ Each change carries a **path**, `<type>:<id>`, prefixed by `sub_agent:<id>/` for
 
 **Facets** are named semantic changes derived from field changes, listed in §6.3. Each facet lists the fields it accounts for and a human-readable `detail`. Field changes not accounted for by any facet are reported as `<type>.other_changed`, or `<type>.changed` for extension types. Changes to `extensions` are reported as `<type>.extension_changed`.
 
-The machine-readable form (`amf-diff/0.1`) is what `amf diff --json` prints. See `examples/*/diff.json`.
+The machine-readable form (`agentsum-diff/0.1`) is what `agentsum diff --json` prints. See `examples/*/diff.json`.
 
 ### 6.2 Direction
 
@@ -465,7 +465,7 @@ A policy is a JSON document validated by [`schema/change-policy.schema.json`](sc
 ```json
 {
   "policy_version": "0.1",
-  "id": "amf-default",
+  "id": "agentsum-default",
   "tiers": [ { "level": 0, "name": "No behavioral effect" }, … ],
   "default_tier": 2,
   "rules": [
@@ -526,17 +526,17 @@ To prove that content matches a published hash, the holder reveals the content (
 - for a component: the leaf hash (§5.2) equals the published `leaf_hash`;
 - for the whole agent: the root hash of the revealed manifest equals the published root.
 
-Because each level is a hash commitment, revealing one component discloses nothing about the others. The reference CLI provides `amf redact` and `amf verify`.
+Because each level is a hash commitment, revealing one component discloses nothing about the others. The reference CLI provides `agentsum redact` and `agentsum verify`.
 
 ### 8.3 Low-entropy content
 
-A hash-only commitment to low-entropy content can be brute-forced. A tool spec is drawn from a small space of enum values, so a recipient could guess `side_effect`. When confidentiality of such a component matters, the publisher SHOULD add a random salt of at least 128 bits as an extension member, e.g. `"extensions": {"amf.salt": "<base64url>"}`. The salt SHOULD be kept stable across versions of the component, so that unrelated diffs are not polluted, and it is revealed together with the content. Prompts and documents are usually high-entropy and need no salt.
+A hash-only commitment to low-entropy content can be brute-forced. A tool spec is drawn from a small space of enum values, so a recipient could guess `side_effect`. When confidentiality of such a component matters, the publisher SHOULD add a random salt of at least 128 bits as an extension member, e.g. `"extensions": {"agentsum.salt": "<base64url>"}`. The salt SHOULD be kept stable across versions of the component, so that unrelated diffs are not polluted, and it is revealed together with the content. Prompts and documents are usually high-entropy and need no salt.
 
 ## 9. Versioning of this specification
 
 - Every manifest MUST carry `spec_version`. `0.1.<patch>` versions are editorial and fully compatible.
 - **Minor** versions (`0.2`, …) MAY add component types, optional members, facets and enum values. They MUST NOT change the hashing scheme. Because hashing is schema-independent (§5.2), an older implementation computes correct hashes for newer manifests. It SHOULD warn that it cannot validate them fully.
-- A change to canonicalization, tags or algorithm requires a new `hash_scheme` (e.g. `amf-2`) and a new **major** spec version. The root binds `hash_scheme`, never `spec_version`, so re-publishing an unchanged agent under a compatible newer spec version does not change its root.
+- A change to canonicalization, tags or algorithm requires a new `hash_scheme` (e.g. `agentsum-2`) and a new **major** spec version. The root binds `hash_scheme`, never `spec_version`, so re-publishing an unchanged agent under a compatible newer spec version does not change its root.
 - Implementations MUST reject manifests whose major version they do not support.
 - Diffing manifests with different `hash_scheme`s is undefined. Implementations MUST refuse.
 
@@ -549,7 +549,7 @@ Every agent run SHOULD record the manifest it ran under. The following attribute
 | Attribute | Type | Span(s) | Requirement | Example |
 |---|---|---|---|---|
 | `gen_ai.agent.manifest.root_hash` | string | `invoke_agent`, `create_agent` | Recommended | `sha256:a781…e33a` |
-| `gen_ai.agent.manifest.hash_scheme` | string | `invoke_agent`, `create_agent` | Conditionally required (if root_hash set) | `amf-1` |
+| `gen_ai.agent.manifest.hash_scheme` | string | `invoke_agent`, `create_agent` | Conditionally required (if root_hash set) | `agentsum-1` |
 | `gen_ai.agent.manifest.spec_version` | string | `invoke_agent` | Opt-in | `0.1` |
 | `gen_ai.agent.manifest.attestation_level` | string | `invoke_agent` | Opt-in | `independently_signed` |
 | `gen_ai.agent.manifest.uri` | string | `invoke_agent` | Opt-in | location of the (possibly redacted) manifest |

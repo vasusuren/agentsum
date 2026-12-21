@@ -6,8 +6,8 @@ import random
 
 import pytest
 
-import agent_manifest as am
-from agent_manifest import canonical
+import agentsum as am
+from agentsum import canonical
 
 from conftest import comp
 

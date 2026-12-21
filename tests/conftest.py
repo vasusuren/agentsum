@@ -37,7 +37,7 @@ def _full() -> dict:
         {"type": "static_context", "id": "refund-policy", "spec": {"name": "Refund policy", "injection": "system_prompt",
                                                                    "content": {"inline_text": "Refunds within 30 days."}}}
     )
-    from agent_manifest import fill_root_hashes
+    from agentsum import fill_root_hashes
 
     comps.append({"type": "sub_agent", "id": "helper", "spec": {"role": "helper", "invocation": "delegate"}, "manifest": copy.deepcopy(SUB_AGENT)})
     return fill_root_hashes(base)

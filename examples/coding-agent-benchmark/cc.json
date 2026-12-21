@@ -186,7 +186,7 @@
         "content": { "content_hash": "sha256:a410e4fb39c8055a1dd1ff67edde612f066ffa1378ba6128d524740eaef8e945" },
         "injection": "system_prompt"
       },
-      "annotations": { "path": "repos/brownfield/CLAUDE.md", "verify": "sha256sum repos/brownfield/CLAUDE.md after AMF text normalization (BOM strip, CRLF→LF, NFC)" }
+      "annotations": { "path": "repos/brownfield/CLAUDE.md", "verify": "sha256sum repos/brownfield/CLAUDE.md after AgentSum text normalization (BOM strip, CRLF→LF, NFC)" }
     },
     {
       "type": "static_context",

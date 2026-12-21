@@ -1,7 +1,7 @@
 {
-  "diff_format": "amf-diff/0.1",
-  "root_a": "sha256:28a4a3fb1a72475b139b3765673bd065acea4ef613ec9c3df8d183afb142c95e",
-  "root_b": "sha256:fdb55a162d84f4f574a2ad2389ce4ab59a593f5136a60196523ea515281b27dc",
+  "diff_format": "agentsum-diff/0.1",
+  "root_a": "sha256:e058b338c915e36821247d34e1fd1600ac1d829d039f0a1743de3fdd38536d88",
+  "root_b": "sha256:2ee7607a36353248c495e406a1be909f0792171a6678577fb6b717bab02f9440",
   "identical_root": false,
   "changes": [
     {
@@ -40,8 +40,8 @@
       "component_id": "policy-library",
       "change": "modified",
       "opaque": false,
-      "before_hash": "sha256:ce6dd33346b170d7248707b81fbdd9c4b3071532ebdab710ed47fd0ce8643bd2",
-      "after_hash": "sha256:f67533be40d8de614b54f3b6321f915d618d6a02194937a3481de940014af72c",
+      "before_hash": "sha256:0e7d556a2a14e1ee6ae8a5a53ef9fa218dddbf574d798f769504fa0fdc8d2976",
+      "after_hash": "sha256:73020feb012031ae455af77e0b677861f3784ea30b5c1c0f064f879beb77d534",
       "fields": [
         {
           "field": "spec.snapshot",
@@ -70,8 +70,8 @@
       "component_id": "system",
       "change": "modified",
       "opaque": false,
-      "before_hash": "sha256:3a1727e76f8b38f3e9bf72609251c5db15ebc0b0f13adf4cb37f61970e286239",
-      "after_hash": "sha256:d4f69395991837429dbfc307aa8b92723ba2537c67b52a006fa3e8015c460b93",
+      "before_hash": "sha256:4c44f46dc3d65aba8cb233ee1279ca80356d363ef13b74e393ec9835182e3350",
+      "after_hash": "sha256:b6c53f7308a3633b2426d1819a63087a871f1a38664c7d92f43430847fea6b6e",
       "fields": [
         {
           "field": "spec.template",
@@ -100,8 +100,8 @@
       "component_id": "policies",
       "change": "modified",
       "opaque": false,
-      "before_hash": "sha256:7036dbc3d87b60bc844f5428df3391df81f61f7a16afce43a4056254a0c27605",
-      "after_hash": "sha256:1809cc029b484a8841ad0a594a46bb62cf3cd0ed32888c083726c76ee7753495",
+      "before_hash": "sha256:fc3d12b2a7e751906bbc7446d40b1b8cccffe724c24d695ad73dc2d8206d942f",
+      "after_hash": "sha256:3c472ac6a2554a187bdc8b8133357c619e640e484b82bf78e2047b1f833c38b4",
       "fields": [
         {
           "field": "spec.index.version",

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:agent-manifest:schema:manifest:0.1",
-  "title": "Agent Manifest v0.1",
+  "$id": "urn:agentsum:schema:manifest:0.1",
+  "title": "AgentSum agent manifest v0.1",
   "description": "Modular, hashable description of an AI agent. See SPEC.md. Only `components[*].type`, `id`, `spec` and `extensions` contribute to the root hash.",
   "type": "object",
   "required": ["spec_version", "components"],

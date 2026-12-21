@@ -1,13 +1,13 @@
 {
-  "result_format": "amf-tier/0.1",
+  "result_format": "agentsum-tier/0.1",
   "tier": 1,
   "tier_name": "Bounded change",
   "policy": {
-    "id": "amf-default",
+    "id": "agentsum-default",
     "version": "0.1.0"
   },
-  "root_a": "sha256:3cdcdef7908a427a9c2b8741ddd59849b7c1365169675610d12080a6635df89a",
-  "root_b": "sha256:2ac9a85a28515dc5c984602946d57607ddc15d66ad5803c0fed718033fe22571",
+  "root_a": "sha256:10d480bdc236b3759c4354132cc4235ebba4ab5b33e781a74bdffbf081e4f668",
+  "root_b": "sha256:21c2e3c78ab404b99d1df6d51626975d3a7b12938e1f68d7ef7c8a345611c006",
   "reasons": [
     {
       "tier": 1,

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:agent-manifest:schema:change-policy:0.1",
-  "title": "Agent Manifest change-tier policy v0.1",
+  "$id": "urn:agentsum:schema:change-policy:0.1",
+  "title": "AgentSum change-tier policy v0.1",
   "description": "Maps diff facets to change tiers. For each facet, the highest tier among all matching rules applies; facets matched by no rule get default_tier. The tier of a diff is the highest tier of any of its facets.",
   "type": "object",
   "required": ["policy_version", "id", "tiers", "default_tier", "rules"],

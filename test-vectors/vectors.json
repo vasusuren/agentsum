@@ -1,9 +1,9 @@
 {
-  "hash_scheme": "amf-1",
+  "hash_scheme": "agentsum-1",
   "domain_tags": {
-    "leaf": "amf-1/leaf\u0000",
-    "group": "amf-1/group\u0000",
-    "root": "amf-1/root\u0000"
+    "leaf": "agentsum-1/leaf\u0000",
+    "group": "agentsum-1/group\u0000",
+    "root": "agentsum-1/root\u0000"
   },
   "jcs": [
     {
@@ -90,7 +90,7 @@
         }
       },
       "canonical_body": "{\"id\":\"system\",\"spec\":{\"kind\":\"system\",\"template\":{\"content_hash\":\"sha256:9db26da266bd05448800db1d986281ad1a92645dba943c208cd421b97e87fb06\"},\"variables\":[\"a\",\"b\"]},\"type\":\"prompt\"}",
-      "leaf_hash": "sha256:b03e2e0b7fee1faa68daa5cd0895d01a40a12dc193660685a2066b36c4a9592f"
+      "leaf_hash": "sha256:7f283b709ab7639076250ab37e54c73318d262bb7b7034c0df63c2f2f7987654"
     },
     {
       "description": "same prompt published hash-only: identical leaf",
@@ -109,7 +109,7 @@
         }
       },
       "canonical_body": "{\"id\":\"system\",\"spec\":{\"kind\":\"system\",\"template\":{\"content_hash\":\"sha256:9db26da266bd05448800db1d986281ad1a92645dba943c208cd421b97e87fb06\"},\"variables\":[\"a\",\"b\"]},\"type\":\"prompt\"}",
-      "leaf_hash": "sha256:b03e2e0b7fee1faa68daa5cd0895d01a40a12dc193660685a2066b36c4a9592f"
+      "leaf_hash": "sha256:7f283b709ab7639076250ab37e54c73318d262bb7b7034c0df63c2f2f7987654"
     },
     {
       "description": "hosted model, declared reference, null and annotations ignored",
@@ -134,7 +134,7 @@
         }
       },
       "canonical_body": "{\"id\":\"primary\",\"spec\":{\"model_id\":\"m\",\"parameters\":{\"stop_sequences\":[\"\\n\\n\",\"END\"],\"temperature\":0.7},\"provider\":\"p\",\"role\":\"primary\"},\"type\":\"model\"}",
-      "leaf_hash": "sha256:6c585c5b94b0cdaa13373aeb195c07cde329b05986e719c8af9064ef6bf72ffc"
+      "leaf_hash": "sha256:5f1cf21bb3030b97f6e898dcafc25b661dd3b3b782676b8b5eccd2b4d84f8651"
     },
     {
       "description": "tool with privileges and an extension",
@@ -190,7 +190,7 @@
         }
       },
       "canonical_body": "{\"extensions\":{\"example.org/risk\":{\"owner_ack\":true}},\"id\":\"refund\",\"spec\":{\"interface\":{\"input_schema\":{\"content_hash\":\"sha256:11c7cccdfb932bd814ea51aaf1fe11c39b2e0eb2b11921b7e1bb5bfa055eaad0\"}},\"name\":\"refund\",\"privileges\":{\"approval\":{\"mode\":\"human_in_the_loop\",\"threshold\":{\"amount\":100,\"currency\":\"EUR\"}},\"data_access\":{\"categories\":[\"financial\",\"personal\"],\"level\":\"confidential\"},\"limits\":{\"spend\":[{\"amount\":500,\"currency\":\"EUR\",\"per\":\"transaction\"}]},\"side_effect\":\"financial\"},\"source\":\"http_api\"},\"type\":\"tool\"}",
-      "leaf_hash": "sha256:40a8faeaea6f37296a82f3aa3e56e3af4916a2d09c6708175457b9edcb72627b"
+      "leaf_hash": "sha256:343125149e34b34f2963ccacbce477cb370a184880257e6efb741a1db4f41e1a"
     }
   ],
   "manifest": [
@@ -201,7 +201,7 @@
         "components": []
       },
       "group_hashes": {},
-      "root_hash": "sha256:91932581991c3a8645bfe4ba8fd14ff3f28d20daa6acac0026d6beff9935ae9e"
+      "root_hash": "sha256:56a01309e4ad621203f9dc4387b1b7be0ad60f26233701bdb46328d15448b807"
     },
     {
       "description": "two groups; metadata does not affect the root",
@@ -301,11 +301,11 @@
         ]
       },
       "group_hashes": {
-        "model": "sha256:ed1dd9c226a5b05df42dbd875f27390f6986ca0579405ba8d48d25dd5e764955",
-        "prompt": "sha256:64071125bb193975bacf2b0ca7c302a16c70a2a1aba5001ccc8ffdf479a7cc00",
-        "tool": "sha256:4709cc1bbc649c673ff479d032b367c1b22dcbd7cd99eb4d096cf66545b1a586"
+        "model": "sha256:028eca7c4cfff7c56af96866acf105849de63ee777477434c94d83cf07c75df8",
+        "prompt": "sha256:8dee66d4af8084aea3fb0c4a4e2a9867b1088860617cce27a64c420b9be03812",
+        "tool": "sha256:8ba9385edb018ea49d8c7139c3c3d84444daafcbdbc5f6dd465ec0195e64295f"
       },
-      "root_hash": "sha256:a10dde010cda45b9b636dcae463bbeef40fb92bd408cd3efbc504eccddf8fcf0"
+      "root_hash": "sha256:282ec92a84240d6683aced86c0cdeb4526f927185266d79464662abcf98f94e6"
     }
   ]
 }

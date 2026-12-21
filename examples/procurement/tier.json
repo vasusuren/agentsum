@@ -1,13 +1,13 @@
 {
-  "result_format": "amf-tier/0.1",
+  "result_format": "agentsum-tier/0.1",
   "tier": 2,
   "tier_name": "Material change",
   "policy": {
-    "id": "amf-default",
+    "id": "agentsum-default",
     "version": "0.1.0"
   },
-  "root_a": "sha256:05bed5db1a01756b11b99c075dd82cac6dde0f5dd6f74b145592f2d83824eb8d",
-  "root_b": "sha256:1bc39ccc97323bddcbfe9693891e48cd14b5918950ffde16ba284c6fc3916592",
+  "root_a": "sha256:648a722fee9beda1c85a43206d7de989f623b81f5d9f9daeb25148a4051ff897",
+  "root_b": "sha256:5028b814f1b7e364d40c547f45f7faaad2d42dedfd6530d10a87af4abcc89b71",
   "reasons": [
     {
       "tier": 2,

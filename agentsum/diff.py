@@ -97,7 +97,7 @@ class ManifestDiff:
 
     def to_dict(self) -> dict[str, Any]:
         return {
-            "diff_format": "amf-diff/0.1",
+            "diff_format": "agentsum-diff/0.1",
             "root_a": self.root_a,
             "root_b": self.root_b,
             "identical_root": self.identical,

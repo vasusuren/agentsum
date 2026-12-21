@@ -148,7 +148,7 @@
     {
       "type": "tool",
       "id": "issue-refund",
-      "leaf_hash": "sha256:1851e7a8e571014d5fd528fa840100c737e140fd0151e47d59b83d76e0d2ae7c"
+      "leaf_hash": "sha256:060f16d05a7b2a539715a2521714489ff69c3dca431efe15568397c1d760497a"
     },
     {
       "type": "guardrail",

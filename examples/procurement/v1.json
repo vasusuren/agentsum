@@ -44,7 +44,7 @@
       "spec": {
         "role": "planner",
         "invocation": "delegate",
-        "root_hash": "sha256:c357e9f57d00d7727d7a230811bf89cf361a36bebc772b1de2045ec7f4ba883c"
+        "root_hash": "sha256:c067084ddc6f7fb58fb76f09c68a75d9a74bf2b59f99797840e9ade979648a62"
       },
       "manifest": {
         "spec_version": "0.1",
@@ -103,7 +103,7 @@
       "spec": {
         "role": "supplier_research",
         "invocation": "delegate",
-        "root_hash": "sha256:811e8e979b52dbda633056cdd3acce6538b1df013ab7c59a4c0a2960cc046ee3"
+        "root_hash": "sha256:3370c7faeec960efbd7ccc62b47e096fe1dbd0318db5d2c481eebf4528665e7c"
       },
       "manifest": {
         "spec_version": "0.1",
@@ -231,7 +231,7 @@
       "spec": {
         "role": "po_drafting",
         "invocation": "delegate",
-        "root_hash": "sha256:967d5ebc706356b30682ecdbd8b1ab690de514bbb2aa9aede51d309176c03c36"
+        "root_hash": "sha256:1b35f0da4ec235105fc788e95340a2cb31d7ab5d3c1f3efb2c28607570a5eb1b"
       },
       "manifest": {
         "spec_version": "0.1",

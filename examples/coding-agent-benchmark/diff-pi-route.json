@@ -1,7 +1,7 @@
 {
-  "diff_format": "amf-diff/0.1",
-  "root_a": "sha256:3cdcdef7908a427a9c2b8741ddd59849b7c1365169675610d12080a6635df89a",
-  "root_b": "sha256:2ac9a85a28515dc5c984602946d57607ddc15d66ad5803c0fed718033fe22571",
+  "diff_format": "agentsum-diff/0.1",
+  "root_a": "sha256:10d480bdc236b3759c4354132cc4235ebba4ab5b33e781a74bdffbf081e4f668",
+  "root_b": "sha256:21c2e3c78ab404b99d1df6d51626975d3a7b12938e1f68d7ef7c8a345611c006",
   "identical_root": false,
   "changes": [
     {
@@ -55,8 +55,8 @@
       "component_id": "primary",
       "change": "modified",
       "opaque": false,
-      "before_hash": "sha256:5dfb49ba95bde7d3774971a6be03a06fd5b197dce790055cdaa45ef92a787735",
-      "after_hash": "sha256:692a752bdee75a0c948418e632ebaa937e0dbabf72a1784cf7cf5e61ddecb770",
+      "before_hash": "sha256:5d3576a95059c9f1b93058b88118f084d7cdb40947134095eecd2f080ce735c5",
+      "after_hash": "sha256:b55e3e8ce2a74f1f7c41310b1cccdb3f2a21302f4d874ee77a5dac5f650c2b50",
       "fields": [
         {
           "field": "spec.endpoint.region",

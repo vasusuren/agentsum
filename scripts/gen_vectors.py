@@ -14,8 +14,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from agent_manifest import canonical, jcs  # noqa: E402
-from agent_manifest.manifest import Manifest  # noqa: E402
+from agentsum import canonical, jcs  # noqa: E402
+from agentsum.manifest import Manifest  # noqa: E402
 
 JCS_CASES = [
     # (description, JSON input text)

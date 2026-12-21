@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from agent_manifest import jcs
+from agentsum import jcs
 
 
 def test_rfc8785_example():

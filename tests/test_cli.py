@@ -2,8 +2,8 @@ import json
 
 from click.testing import CliRunner
 
-import agent_manifest as am
-from agent_manifest.cli import main
+import agentsum as am
+from agentsum.cli import main
 
 from conftest import EXAMPLES, ROOT
 

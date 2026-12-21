@@ -149,7 +149,7 @@
     {
       "type": "tool",
       "id": "issue-refund",
-      "leaf_hash": "sha256:e06762a0d57734cb512df35e997aedaab00a7a5825b1f9b7c2f168039fe15ecf"
+      "leaf_hash": "sha256:561525d7016a9669ab968fa7c6a9af758b5f8d147be4c417dbc4ffc23c0c8237"
     },
     {
       "type": "guardrail",

@@ -1,7 +1,7 @@
 {
-  "diff_format": "amf-diff/0.1",
-  "root_a": "sha256:9286cb20c2c816a804ccc82d835a969c53714a07e196b7e3289e10187b1d0d2e",
-  "root_b": "sha256:065332afa6797134fa9917053517a4820eb8838967267d45654f4a52a77df8cc",
+  "diff_format": "agentsum-diff/0.1",
+  "root_a": "sha256:bc06794cecae83227af810b3dae869f72f86af59fbb9bbe63d074eee0cfa4fd2",
+  "root_b": "sha256:67c1575862a873615fdc42e9abbf3605c82b134816d1668d83f6a81d278d631d",
   "identical_root": false,
   "changes": [
     {
@@ -48,8 +48,8 @@
       "component_id": "benchmark",
       "change": "modified",
       "opaque": false,
-      "before_hash": "sha256:cac8a8ac8e3e6dced359ccb84f2d1ad99ecb3a4e7b7091cac5437a0c95779c39",
-      "after_hash": "sha256:78c89fa514f17412d62dba8bddbd56619be38acb362c51dfde30955ce81d4f23",
+      "before_hash": "sha256:8296d5a55377df12919abed254121dd6f1de0d45a34bc0f752a0e6e65cda90e7",
+      "after_hash": "sha256:07629f76ed6c4113d08be99cb763e64a97c155dbe8c792bf9b69acd9d3b01df8",
       "fields": [
         {
           "field": "spec.max_autonomous_steps",
@@ -74,8 +74,8 @@
       "component_id": "primary",
       "change": "modified",
       "opaque": false,
-      "before_hash": "sha256:49d0396f942ae870ceccc3198d7abdf787543b7f63d7437a0548c8cf1f36ee4e",
-      "after_hash": "sha256:1cec884c8dc9d4c692d4bbc03107a01e83cef702d6f32cf51dccc920f2f3f8cc",
+      "before_hash": "sha256:79f10b0eab6de9d6e887e2459a0e9afb8bbb6ae8e1e28e4a0d956319075ab87a",
+      "after_hash": "sha256:60c633a40d4030ed79a97ff860b2aa07a619192769b1b9f77d1feaa94ec05297",
       "fields": [
         {
           "field": "spec.limits.max_iterations",

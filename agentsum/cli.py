@@ -1,4 +1,4 @@
-"""`amf` command-line interface."""
+"""`agentsum` command-line interface."""
 
 from __future__ import annotations
 
@@ -27,9 +27,9 @@ def _load(path: str, check: bool = True):
 
 
 @click.group()
-@click.version_option(__version__, prog_name="amf")
+@click.version_option(__version__, prog_name="agentsum")
 def main() -> None:
-    """Agent Manifest reference tool: hash, diff and classify agent manifests."""
+    """AgentSum reference tool: hash, diff and classify agent manifests."""
 
 
 @main.command("validate")

@@ -1,6 +1,6 @@
 # Coding-agent benchmark — agentsum example
 
-This example shows how to use **Agent Manifest Format (AMF)** to fingerprint, diff and classify two coding agents that share the same language model but differ in architecture. The data come from a controlled benchmark described in the accompanying paper.
+This example shows how to use **AgentSum** to fingerprint, diff and classify two coding agents that share the same language model but differ in architecture. The data come from a controlled benchmark described in the accompanying paper.
 
 ## The benchmark in one paragraph
 
@@ -22,10 +22,10 @@ Key headline results:
 
 | File | What it describes | Root hash |
 |------|-------------------|-----------|
-| `cc.json` | CC, single-shot, bedrock-eu | `sha256:9286cb20…` |
-| `cc-relay.json` | CC, relay-race (5 × 300 s), bedrock-eu | `sha256:065332af…` |
-| `pi.json` | Pi, single-shot, bedrock-eu | `sha256:3cdcdef7…` |
-| `pi-route.json` | Pi, single-shot, bedrock-eu-or-chatin-unknown | `sha256:2ac9a85a…` |
+| `cc.json` | CC, single-shot, bedrock-eu | `sha256:bc06794c…` |
+| `cc-relay.json` | CC, relay-race (5 × 300 s), bedrock-eu | `sha256:67c15758…` |
+| `pi.json` | Pi, single-shot, bedrock-eu | `sha256:10d480bd…` |
+| `pi-route.json` | Pi, single-shot, bedrock-eu-or-chatin-unknown | `sha256:21c2e3c7…` |
 
 Each CSV row maps to exactly one manifest:
 
@@ -44,7 +44,7 @@ Each CSV row maps to exactly one manifest:
 ### 1. Architecture comparison: CC → Pi (Tier 2)
 
 ```
-amf classify cc.json pi.json
+agentsum classify cc.json pi.json
 ```
 
 **Result: Tier 2 — Material change**
@@ -61,14 +61,14 @@ amf classify cc.json pi.json
 ...
 ```
 
-Why Tier 2 and not Tier 3: the new Pi tools carry the same privilege levels (`irreversible` / `write_internal` / `read`) as their CC equivalents. No privilege **escalation** occurs — it is a tool-set swap, which AMF correctly classifies as material (Tier 2) rather than a risk-scope change (Tier 3). The enormous architectural difference (17k-token disposition prompt vs <1k-token conditional prompt) is captured by the prompt hash change, but the *privilege envelope* of the agent does not grow.
+Why Tier 2 and not Tier 3: the new Pi tools carry the same privilege levels (`irreversible` / `write_internal` / `read`) as their CC equivalents. No privilege **escalation** occurs — it is a tool-set swap, which AgentSum correctly classifies as material (Tier 2) rather than a risk-scope change (Tier 3). The enormous architectural difference (17k-token disposition prompt vs <1k-token conditional prompt) is captured by the prompt hash change, but the *privilege envelope* of the agent does not grow.
 
 This is the correct result for a fair architecture comparison: if the two agents had identical privilege levels, only their reasoning strategies differ, and that is a Tier 2 concern.
 
 ### 2. Scaffold variant: CC single-shot → CC relay-race (Tier 3)
 
 ```
-amf classify cc.json cc-relay.json
+agentsum classify cc.json cc-relay.json
 ```
 
 **Result: Tier 3 — Risk-scope change**
@@ -80,14 +80,14 @@ amf classify cc.json cc-relay.json
 [T1] orchestration:primary  orchestration.limits.escalated  (max_iterations 1 → 5)
 ```
 
-Adding the relay-race scaffold is not a neutral performance tweak: it formally widens the agent's declared autonomy from 1 to 5 autonomous steps. AMF classifies this as Tier 3 (`autonomy_policy.weakened`), which aligns with the paper's finding that the relay-race had asymmetric effects — zero TCR for CC, 80% TCR for Pi — but for a structural reason: an agent that can take 5 consecutive autonomous steps before human review has a meaningfully different risk profile than one that takes 1.
+Adding the relay-race scaffold is not a neutral performance tweak: it formally widens the agent's declared autonomy from 1 to 5 autonomous steps. AgentSum classifies this as Tier 3 (`autonomy_policy.weakened`), which aligns with the paper's finding that the relay-race had asymmetric effects — zero TCR for CC, 80% TCR for Pi — but for a structural reason: an agent that can take 5 consecutive autonomous steps before human review has a meaningfully different risk profile than one that takes 1.
 
 In production contexts, a Tier-3 diff would trigger re-review and re-approval. In the benchmark, it served as an independent verification that the scaffold change is not trivially safe.
 
 ### 3. Route variant: Pi bedrock-eu → Pi alternate route (Tier 1)
 
 ```
-amf classify pi.json pi-route.json
+agentsum classify pi.json pi-route.json
 ```
 
 **Result: Tier 1 — Bounded change**
@@ -97,7 +97,7 @@ amf classify pi.json pi-route.json
      endpoint.region: bedrock-eu → bedrock-eu-or-chatin-unknown
 ```
 
-A region / endpoint change is Tier 1 — bounded, because the same model family and provider are retained; the capability is not materially different. AMF cannot verify that the alternate route (`chatin-unknown`) ran the same model — it treats it as a declared reference. This is an honest representation of the uncertainty, which the paper records as a threat to validity (§7.11).
+A region / endpoint change is Tier 1 — bounded, because the same model family and provider are retained; the capability is not materially different. AgentSum cannot verify that the alternate route (`chatin-unknown`) ran the same model — it treats it as a declared reference. This is an honest representation of the uncertainty, which the paper records as a threat to validity (§7.11).
 
 ---
 
@@ -134,13 +134,13 @@ Get-FileHash results/trials.csv -Algorithm SHA256
 | Component | How to verify |
 |-----------|---------------|
 | `behavioral_fingerprint.results` | `sha256sum results/trials.csv` |
-| `static_context:repo-guidelines` | `amf-normalize repos/brownfield/CLAUDE.md \| sha256sum` |
-| `static_context:stack-description` | `amf-normalize repos/brownfield/AGENTS.md \| sha256sum` |
+| `static_context:repo-guidelines` | `agentsum-normalize repos/brownfield/CLAUDE.md \| sha256sum` |
+| `static_context:stack-description` | `agentsum-normalize repos/brownfield/AGENTS.md \| sha256sum` |
 | `prompt:system` (CC) | `declared_ref` — requires Anthropic to publish or attest the prompt text to produce a verifiable hash |
 | `prompt:system` (Pi) | Declared ref — requires Pi maintainers to pin to a commit hash |
 | Model components | Declared references — requires provider attestation (§10.3 of SPEC) |
 
-AMF text normalization: strip leading BOM, replace CRLF → LF, Unicode NFC. The reference CLI applies this automatically when computing content hashes.
+AgentSum text normalization: strip leading BOM, replace CRLF → LF, Unicode NFC. The reference CLI applies this automatically when computing content hashes.
 
 ---
 
@@ -152,27 +152,27 @@ git clone https://github.com/vadium-dev/agentsum && cd agentsum
 pip install '.[test]'
 
 # 2. Hash the manifests
-amf hash examples/coding-agent-benchmark/cc.json
-amf hash examples/coding-agent-benchmark/pi.json
+agentsum hash examples/coding-agent-benchmark/cc.json
+agentsum hash examples/coding-agent-benchmark/pi.json
 
 # 3. Reproduce the three diffs
-amf diff examples/coding-agent-benchmark/cc.json \
+agentsum diff examples/coding-agent-benchmark/cc.json \
          examples/coding-agent-benchmark/pi.json
 
-amf diff examples/coding-agent-benchmark/cc.json \
+agentsum diff examples/coding-agent-benchmark/cc.json \
          examples/coding-agent-benchmark/cc-relay.json
 
-amf diff examples/coding-agent-benchmark/pi.json \
+agentsum diff examples/coding-agent-benchmark/pi.json \
          examples/coding-agent-benchmark/pi-route.json
 
 # 4. Classify (Tier 2, Tier 3, Tier 1)
-amf classify examples/coding-agent-benchmark/cc.json \
+agentsum classify examples/coding-agent-benchmark/cc.json \
              examples/coding-agent-benchmark/pi.json
 
-amf classify examples/coding-agent-benchmark/cc.json \
+agentsum classify examples/coding-agent-benchmark/cc.json \
              examples/coding-agent-benchmark/cc-relay.json
 
-amf classify examples/coding-agent-benchmark/pi.json \
+agentsum classify examples/coding-agent-benchmark/pi.json \
              examples/coding-agent-benchmark/pi-route.json
 
 # 5. Verify the behavioral fingerprint
@@ -184,7 +184,7 @@ sha256sum results/trials.csv
 
 ## What this example demonstrates
 
-| AMF feature | Where it appears |
+| AgentSum feature | Where it appears |
 |---|---|
 | `model.behavioral_fingerprint` | Both agents commit to the same `trials.csv` probe results |
 | Declared reference (identity known, content unverifiable) | CC `prompt:system` — proprietary to Anthropic; no hash computable without access to the text |
@@ -202,10 +202,10 @@ sha256sum results/trials.csv
 
 2. **Prompt architecture as a component type.** CC's system prompt is a Merkle-structured assembly of sub-components (core identity, tool mini-manuals, dynamic context), not a flat template. A `prompt` component with nested sub-components would represent this more accurately than a single hash.
 
-3. **Route ambiguity.** The `bedrock-eu-or-chatin-unknown` route cannot be expressed as a precise declared reference. AMF correctly classifies the change as Tier 1 (endpoint changed), but the unresolvable ambiguity is a limitation of the `declared_ref` form.
+3. **Route ambiguity.** The `bedrock-eu-or-chatin-unknown` route cannot be expressed as a precise declared reference. AgentSum correctly classifies the change as Tier 1 (endpoint changed), but the unresolvable ambiguity is a limitation of the `declared_ref` form.
 
 4. **Task-scoped manifests.** Each task had a different prompt injected as static context. A per-task manifest (adding a `static_context:task-prompt` component) would give a unique root hash per `(agent, task_id)` pair, enabling fine-grained provenance. The task prompt hashes are already computed — see the paper's appendix.
 
 ---
 
-*Benchmark paper: "CC vs Pi: An Agent Architecture Study" (2026-11). Data: `results/trials.csv`. For questions about the AMF format, open an issue at `vadium-dev/agentsum`.*
+*Benchmark paper: "CC vs Pi: An Agent Architecture Study" (2026-11). Data: `results/trials.csv`. For questions about the AgentSum format, open an issue at `vadium-dev/agentsum`.*

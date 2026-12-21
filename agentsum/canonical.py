@@ -15,12 +15,12 @@ from typing import Any, Iterable
 
 from . import jcs
 
-HASH_SCHEME = "amf-1"
+HASH_SCHEME = "agentsum-1"
 ALGORITHM = "sha256"
 
-LEAF_TAG = b"amf-1/leaf\x00"
-GROUP_TAG = b"amf-1/group\x00"
-ROOT_TAG = b"amf-1/root\x00"
+LEAF_TAG = b"agentsum-1/leaf\x00"
+GROUP_TAG = b"agentsum-1/group\x00"
+ROOT_TAG = b"agentsum-1/root\x00"
 
 HASH_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 

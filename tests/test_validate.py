@@ -2,7 +2,7 @@ import copy
 
 import pytest
 
-import agent_manifest as am
+import agentsum as am
 
 from conftest import comp
 
@@ -61,7 +61,7 @@ def test_back_reference_for_cycles(full):
 
 
 def test_policy_validation():
-    from agent_manifest.validate import validate_policy
+    from agentsum.validate import validate_policy
 
     with pytest.raises(am.ValidationError):
         validate_policy({"policy_version": "0.1", "id": "x", "tiers": [], "default_tier": 0, "rules": []})

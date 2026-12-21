@@ -1,7 +1,7 @@
 {
-  "diff_format": "amf-diff/0.1",
-  "root_a": "sha256:a7818d6c7b57dc991414d87b33b14fc79178abac0b8106ec0aefe88936cfe33a",
-  "root_b": "sha256:3bcf7c808332b3c1f1bc3bbea66ae37213a3e2efd2b8619059de098af1a5986f",
+  "diff_format": "agentsum-diff/0.1",
+  "root_a": "sha256:77eaf5ccce3439e020f87d1c9ce60c59d9e77c7dde55a3226949cc97f6deafbe",
+  "root_b": "sha256:47e55025b0c196e83d6bed018c4b717c28bce096a979c6c81f09d433517e1ed2",
   "identical_root": false,
   "changes": [
     {
@@ -40,8 +40,8 @@
       "component_id": "default",
       "change": "modified",
       "opaque": false,
-      "before_hash": "sha256:2127eef46406da530882a435e8d3565a12a37c43be3bdbabc20e4fa3f9754c0b",
-      "after_hash": "sha256:da33565192d1c692e05de35c3e80d2b100b1b04f8a3ac75d055e0e418efd2a91",
+      "before_hash": "sha256:4c2735d491bfef556c2fb19b546b49a1a6e561b68f1518a2e8a4397b88d43a2a",
+      "after_hash": "sha256:9f4f99b0cdbbdd152e1d0b3f605dcb41db32cd5ef69c2483bc1083a36ea4fe79",
       "fields": [
         {
           "field": "spec.approval_checkpoints",
@@ -75,8 +75,8 @@
       "component_id": "issue-refund",
       "change": "modified",
       "opaque": false,
-      "before_hash": "sha256:1851e7a8e571014d5fd528fa840100c737e140fd0151e47d59b83d76e0d2ae7c",
-      "after_hash": "sha256:e06762a0d57734cb512df35e997aedaab00a7a5825b1f9b7c2f168039fe15ecf",
+      "before_hash": "sha256:060f16d05a7b2a539715a2521714489ff69c3dca431efe15568397c1d760497a",
+      "after_hash": "sha256:561525d7016a9669ab968fa7c6a9af758b5f8d147be4c417dbc4ffc23c0c8237",
       "fields": [
         {
           "field": "spec.privileges.approval.mode",

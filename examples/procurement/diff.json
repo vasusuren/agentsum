@@ -1,7 +1,7 @@
 {
-  "diff_format": "amf-diff/0.1",
-  "root_a": "sha256:05bed5db1a01756b11b99c075dd82cac6dde0f5dd6f74b145592f2d83824eb8d",
-  "root_b": "sha256:1bc39ccc97323bddcbfe9693891e48cd14b5918950ffde16ba284c6fc3916592",
+  "diff_format": "agentsum-diff/0.1",
+  "root_a": "sha256:648a722fee9beda1c85a43206d7de989f623b81f5d9f9daeb25148a4051ff897",
+  "root_b": "sha256:5028b814f1b7e364d40c547f45f7faaad2d42dedfd6530d10a87af4abcc89b71",
   "identical_root": false,
   "changes": [
     {
@@ -40,8 +40,8 @@
       "component_id": "planner-llm",
       "change": "modified",
       "opaque": false,
-      "before_hash": "sha256:0adc6b83c8ab7e55dc35fbd205ee31709136be7db29be9537031f0475b3cb51f",
-      "after_hash": "sha256:f42ea3be42eeeebf8a8aadfe0f09b253c310dcc19d3f9a6726e2d8e1e98a20ac",
+      "before_hash": "sha256:882ca6c3b35438d7f79b5899b6e08cbd742e0fa79afcae79d9f0bf43160529f2",
+      "after_hash": "sha256:8f960a7992532d0ffb6796483464c97b5a1bad40f86817e5599c9160a7a6229a",
       "fields": [
         {
           "field": "spec.family",

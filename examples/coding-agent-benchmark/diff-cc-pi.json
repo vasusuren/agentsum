@@ -1,7 +1,7 @@
 {
-  "diff_format": "amf-diff/0.1",
-  "root_a": "sha256:9286cb20c2c816a804ccc82d835a969c53714a07e196b7e3289e10187b1d0d2e",
-  "root_b": "sha256:3cdcdef7908a427a9c2b8741ddd59849b7c1365169675610d12080a6635df89a",
+  "diff_format": "agentsum-diff/0.1",
+  "root_a": "sha256:bc06794cecae83227af810b3dae869f72f86af59fbb9bbe63d074eee0cfa4fd2",
+  "root_b": "sha256:10d480bdc236b3759c4354132cc4235ebba4ab5b33e781a74bdffbf081e4f668",
   "identical_root": false,
   "changes": [
     {
@@ -41,8 +41,8 @@
       "component_id": "primary",
       "change": "modified",
       "opaque": false,
-      "before_hash": "sha256:49d0396f942ae870ceccc3198d7abdf787543b7f63d7437a0548c8cf1f36ee4e",
-      "after_hash": "sha256:4acf7cee11847ac3f827d26ad20fca5f4f9ffc2e8396b8b080d8c72a9b3a0227",
+      "before_hash": "sha256:79f10b0eab6de9d6e887e2459a0e9afb8bbb6ae8e1e28e4a0d956319075ab87a",
+      "after_hash": "sha256:7caa7dd9399e8a61f7c688352366a7cba100ac5b26399fefbbaa79edc373f566",
       "fields": [
         {
           "field": "spec.logic",
@@ -71,8 +71,8 @@
       "component_id": "system",
       "change": "modified",
       "opaque": false,
-      "before_hash": "sha256:bbd16e08d48fb7ea796516c635c403ad5892fc884a30309e9453a0b73f6a9e1d",
-      "after_hash": "sha256:406fa76bc9dcdf5793e679e350d0d95735c579eb5c62c01e48096e7976a0d735",
+      "before_hash": "sha256:7ce5afd519cbfb7beac919f252ba781ac0fcf43c71b0ef062b64ba6cd060c11f",
+      "after_hash": "sha256:a76c4c135bebf60c8d66fda83aa9803e792cd8a65a2c2fcc6835bd59ab43e0f1",
       "fields": [
         {
           "field": "spec.template",
@@ -101,7 +101,7 @@
       "component_id": "agent",
       "change": "removed",
       "opaque": false,
-      "before_hash": "sha256:638ffaa3463319885ac16eded2449912cfcf83fd2ccfb4a85640ee4c9537fa96",
+      "before_hash": "sha256:2f29397bebafbec2ab3bc13188ccdbfa341d109b5661529d260bfee98dd42c48",
       "fields": [],
       "facets": [
         {
@@ -117,7 +117,7 @@
       "component_id": "bash",
       "change": "removed",
       "opaque": false,
-      "before_hash": "sha256:4827906a10ec775f4925f9dc41838376929805b132db83d5bec39b72f292ac6e",
+      "before_hash": "sha256:5a48565f09a75aba00c60318f5838867aa366168e9849367913c2e05217dce30",
       "fields": [],
       "facets": [
         {
@@ -133,7 +133,7 @@
       "component_id": "edit",
       "change": "removed",
       "opaque": false,
-      "before_hash": "sha256:147ca352f690a704925eb5208022cc65aa932f15213b7f6470cf9f3369de5086",
+      "before_hash": "sha256:a5e85b034fc9aa3b2e1270eb06864e34f36c1d535715dced94faf5202b742d15",
       "fields": [],
       "facets": [
         {
@@ -149,7 +149,7 @@
       "component_id": "glob",
       "change": "removed",
       "opaque": false,
-      "before_hash": "sha256:2a755356228de06847fe71762bfc78dd675b624a3f36d7d24700f19e57c4d1c5",
+      "before_hash": "sha256:97c1aedd545522dcc936a1ee1060102233e6061d54e664cb9f01200d179a8e13",
       "fields": [],
       "facets": [
         {
@@ -165,7 +165,7 @@
       "component_id": "grep",
       "change": "removed",
       "opaque": false,
-      "before_hash": "sha256:de1ef8fa051bb1f0ff260a90447bf4d253c3563fb0cd961b1c75523f1c4d9c20",
+      "before_hash": "sha256:95812eb90f549188bfd624bc5062597a066d9dc7a2aa5461be689f88d1164f36",
       "fields": [],
       "facets": [
         {
@@ -181,7 +181,7 @@
       "component_id": "read",
       "change": "removed",
       "opaque": false,
-      "before_hash": "sha256:126c2426dd2c345d4b0d950b77ce0f2fecba5adba3a6646fe9a2f3e52f2521e6",
+      "before_hash": "sha256:10fff16e76b3c87f26dc04cc030226180b4bf6dc733a194446aff1c69e8eb115",
       "fields": [],
       "facets": [
         {
@@ -197,7 +197,7 @@
       "component_id": "read-file",
       "change": "added",
       "opaque": false,
-      "after_hash": "sha256:7a768d4bcdd78bb051de24fbce25e2bca1a9d233c288b275fe7058f85648fc0b",
+      "after_hash": "sha256:cbd39ad07f35b68ed39438beb4e291a161f2b2bd5f50ccc9b684e98e8eda41f9",
       "fields": [],
       "facets": [
         {
@@ -213,7 +213,7 @@
       "component_id": "run-command",
       "change": "added",
       "opaque": false,
-      "after_hash": "sha256:f83335314c6d012d5f42273344f641a61420e6f32e728f117c127340623e2c6a",
+      "after_hash": "sha256:a86672ac3534f2f265e77dca71bd92ce21bc9d165e0f15cee935a828c46b0973",
       "fields": [],
       "facets": [
         {
@@ -229,7 +229,7 @@
       "component_id": "search-files",
       "change": "added",
       "opaque": false,
-      "after_hash": "sha256:2e818dea015dc5a44a6d3ae1961de18396cd10112bc3765bf69b95db752b4bcb",
+      "after_hash": "sha256:a0df1a3878aeb091528015cdcddf510508d0c5c76663cbfec9c37648743f0ec6",
       "fields": [],
       "facets": [
         {
@@ -245,7 +245,7 @@
       "component_id": "write",
       "change": "removed",
       "opaque": false,
-      "before_hash": "sha256:a3a4edc43db7eb9f968aecd52e95b630b3c926180861200e10bd29bb0162a5b9",
+      "before_hash": "sha256:3c0a27f4bf42cf0818527d1add7bec4ee5325af75a10e1880cbbf5394aa46d7f",
       "fields": [],
       "facets": [
         {
@@ -261,7 +261,7 @@
       "component_id": "write-file",
       "change": "added",
       "opaque": false,
-      "after_hash": "sha256:9bfbeddb9c304ac2188c4910b90d4020577884868515af3452a8429f2ceea92f",
+      "after_hash": "sha256:c5997c1538151540c5f22825a8358f7e396e77fd3123e2f455f56b0119c6a458",
       "fields": [],
       "facets": [
         {

@@ -1,4 +1,4 @@
-"""Reference implementation of the Agent Manifest specification v0.1.
+"""Reference implementation of the AgentSum specification v0.1.
 
 Public API::
 

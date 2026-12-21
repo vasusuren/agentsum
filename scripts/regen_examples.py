@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-import agent_manifest as am  # noqa: E402
+import agentsum as am  # noqa: E402
 
 # Examples whose manifests are not named v1/v2: name -> [(a, b, output suffix)]
 PAIRS = {
