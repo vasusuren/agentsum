@@ -148,7 +148,7 @@ AgentSum text normalization: strip leading BOM, replace CRLF → LF, Unicode NFC
 
 ```bash
 # 1. Install
-git clone https://github.com/vadium-dev/agentsum && cd agentsum
+git clone https://github.com/vasusuren/agentsum && cd agentsum
 pip install '.[test]'
 
 # 2. Hash the manifests
@@ -208,4 +208,4 @@ sha256sum results/trials.csv
 
 ---
 
-*Benchmark paper: "CC vs Pi: An Agent Architecture Study" (2026-11). Data: `results/trials.csv`. For questions about the AgentSum format, open an issue at `vadium-dev/agentsum`.*
+*Benchmark paper: "CC vs Pi: An Agent Architecture Study" (2026-11). Data: `results/trials.csv`. For questions about the AgentSum format, open an issue at `vasusuren/agentsum`.*
